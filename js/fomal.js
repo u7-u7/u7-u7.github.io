@@ -3239,13 +3239,6 @@ let unsplash = "url(https://source.unsplash.com/random/1920x1080/)";
 // 更换背景(自己的代码)
 if (localStorage.getItem("blogbg") != undefined) {
   setBg(localStorage.getItem("blogbg"));
-} else {
-  document.getElementById("defineBg").innerText = `:root{
-    --default-bg: url(https://img.u7u7.top/blognoteImg/20260604192526136.png);
-    --darkmode-bg:url(https://img.u7u7.top/blogbackground/wallhaven-3lo9v3.webp);
-    --mobileday-bg: url(https://img.u7u7.top/blogbackground/wallhaven-wq9glp.webp);
-    --mobilenight-bg: url(https://img.u7u7.top/blogbackground/wallhaven-6o8ekw.webp);
-  }`;
 }
 // 切换背景主函数
 function changeBg(s) {
@@ -3256,12 +3249,7 @@ function changeBg(s) {
 }
 // 设置背景属性
 function setBg(s) {
-  document.getElementById("defineBg").innerText = `:root{
-    --default-bg: ${s};
-    --darkmode-bg: ${s};
-    --mobileday-bg: ${s};
-    --mobilenight-bg: ${s};
-  }`;
+  document.documentElement.style.setProperty("--custom-bg", s);
 }
 
 // 切换链接对应的背景(加入了链接检验与防抖)
@@ -3519,7 +3507,7 @@ function createWinbox() {
 <h3>6. 适配手机</h3>
 <details class="folding-tag" cyan><summary> 查看适配手机的背景 </summary>
               <div class='content'>
-              <div class="bgbox"><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-wej86x.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-zyxz9v.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-vqlprl.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-vqlprl.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-m9lxe9.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-m9lxe9.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-zy5kdy.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-zy5kdy.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-yxomzg.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-yxomzg.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-yxkkwg.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-yxkkwg.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-gpgwde.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-gpgwde.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-kxgrzq.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-kxgrzq.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-288vgg_1440x2560.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-288vgg_1440x2560.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-7pkv19.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-7pkv19.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-j3mmdy.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-j3mmdy.webp)')"></a></div>
+              <div class="bgbox"><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-wej86x.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-wej86x.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-vqlprl.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-vqlprl.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-m9lxe9.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-m9lxe9.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-zy5kdy.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-zy5kdy.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-yxomzg.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-yxomzg.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-yxkkwg.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-yxkkwg.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-gpgwde.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-gpgwde.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-kxgrzq.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-kxgrzq.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-288vgg_1440x2560.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-288vgg_1440x2560.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-7pkv19.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-7pkv19.webp)')"></a><a href="javascript:;" rel="noopener external nofollow" style="background-image:url(https://img.u7u7.top/blogbackground/wallhaven-j3mmdy.webp)" class="pimgbox" onclick="changeBg('url(https://img.u7u7.top/blogbackground/wallhaven-j3mmdy.webp)')"></a></div>
               </div>
             </details>
 

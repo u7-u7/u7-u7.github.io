@@ -22,13 +22,13 @@
             
             <tag> Agent </tag>
             
-            <tag> Harness </tag>
-            
             <tag> 技术观察 </tag>
             
             <tag> DeepSeek </tag>
             
             <tag> Super-Agent </tag>
+            
+            <tag> Harness </tag>
             
         </tags>
       
@@ -641,9 +641,9 @@
       
         <tags>
             
-            <tag> 向量检索 </tag>
-            
             <tag> 架构 </tag>
+            
+            <tag> 向量检索 </tag>
             
             <tag> Redis </tag>
             
@@ -672,13 +672,13 @@
       
         <tags>
             
-            <tag> 架构 </tag>
-            
             <tag> PostgreSQL </tag>
             
             <tag> 数据库 </tag>
             
             <tag> IO </tag>
+            
+            <tag> 架构 </tag>
             
         </tags>
       
@@ -703,13 +703,13 @@
       
         <tags>
             
+            <tag> 架构 </tag>
+            
             <tag> ES </tag>
             
             <tag> 向量检索 </tag>
             
             <tag> Elasticsearch </tag>
-            
-            <tag> 架构 </tag>
             
         </tags>
       
@@ -1021,9 +1021,9 @@
             
             <tag> JIRA </tag>
             
-            <tag> Trace </tag>
-            
             <tag> Harness </tag>
+            
+            <tag> Trace </tag>
             
             <tag> 排障 </tag>
             
@@ -1128,11 +1128,11 @@
             
             <tag> Workflow </tag>
             
-            <tag> JIRA </tag>
-            
             <tag> DevSkill </tag>
             
             <tag> Vibe Working </tag>
+            
+            <tag> JIRA </tag>
             
             <tag> 项目记忆 </tag>
             
@@ -2358,9 +2358,9 @@
       
         <tags>
             
-            <tag> Vue </tag>
-            
             <tag> Java </tag>
+            
+            <tag> Vue </tag>
             
             <tag> AI </tag>
             
@@ -2480,9 +2480,9 @@
       
         <tags>
             
-            <tag> Vue </tag>
-            
             <tag> Java </tag>
+            
+            <tag> Vue </tag>
             
             <tag> 大数据 </tag>
             
@@ -2860,6 +2860,8 @@
             
             <tag> Git </tag>
             
+            <tag> 月笔记 </tag>
+            
             <tag> Maven </tag>
             
             <tag> SSM框架 </tag>
@@ -2867,8 +2869,6 @@
             <tag> MybatPlus </tag>
             
             <tag> Spring </tag>
-            
-            <tag> 月笔记 </tag>
             
         </tags>
       
