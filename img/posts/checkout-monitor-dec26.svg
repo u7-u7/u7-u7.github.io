@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="510" viewBox="0 0 900 510" role="img" aria-labelledby="title desc">
+<title id="title">结算服务监控 · 模拟数据</title>
+<desc id="desc">14:02 开始灰度。14:03 的 P99 延迟达到 820 毫秒，14:04 无延迟数据。支付成功率从 14:04 的 96% 降到 14:05 的 90%。</desc>
+<rect width="900" height="510" fill="#101d34" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#deebff" font-size="22">
+<text x="42" y="47" font-size="27" font-weight="bold">结算服务 / 1 分钟窗口</text>
+<text x="852" y="46" text-anchor="end" fill="#acbdd9">模拟数据</text>
+<text x="42" y="95" fill="#60e2cf">P99 耗时（ms）</text>
+<text x="42" y="296" fill="#ffbf74">支付成功率（%）</text>
+<path d="M110 120H830M110 180H830M110 240H830M110 320H830M110 380H830M110 440H830" stroke="#344765" stroke-width="1.5"/>
+<g text-anchor="end" fill="#acbdd9"><text x="92" y="128">900</text><text x="92" y="188">500</text><text x="92" y="248">100</text><text x="92" y="328">100</text><text x="92" y="388">95</text><text x="92" y="448">90</text></g>
+<path d="M350 106V451" stroke="#c5a7ff" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="350" y="93" fill="#c5a7ff" text-anchor="middle">开始灰度</text>
+<path d="M110 228L230 225L350 222L470 132M710 219L830 228" fill="none" stroke="#60e2cf" stroke-width="5"/>
+<g fill="#60e2cf"><circle cx="110" cy="228" r="6"/><circle cx="230" cy="225" r="6"/><circle cx="350" cy="222" r="6"/><circle cx="470" cy="132" r="6"/><circle cx="710" cy="219" r="6"/><circle cx="830" cy="228" r="6"/><text x="484" y="133">820</text></g>
+<text x="590" y="196" fill="#acbdd9" text-anchor="middle">N/A</text>
+<path d="M110 332H470L590 368L710 440L830 344" fill="none" stroke="#ffbf74" stroke-width="5"/>
+<g fill="#ffbf74"><circle cx="110" cy="332" r="6"/><circle cx="230" cy="332" r="6"/><circle cx="350" cy="332" r="6"/><circle cx="470" cy="332" r="6"/><circle cx="590" cy="368" r="6"/><circle cx="710" cy="440" r="6"/><circle cx="830" cy="344" r="6"/><text x="590" y="351">96</text><text x="710" y="411" text-anchor="middle">90</text></g>
+<g text-anchor="middle" fill="#acbdd9"><text x="110" y="486">14:00</text><text x="230" y="486">14:01</text><text x="350" y="486">14:02</text><text x="470" y="486">14:03</text><text x="590" y="486">14:04</text><text x="710" y="486">14:05</text><text x="830" y="486">14:06</text></g>
+</g></svg>
