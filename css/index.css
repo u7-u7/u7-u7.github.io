@@ -9367,6 +9367,7 @@ hr:before {
 /* 版权下面标签排列 */
 #post .tag_share .post-meta__tag-list {
   display: flex;
+  flex-wrap: wrap;
 }
 #post .tag_share .post-meta__tags {
   border-radius: 20px;
