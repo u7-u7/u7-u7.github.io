@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>年末技术笔记 · 六个可调实验 | U7's Blog</title>
+<style>
+:root{--paper:#f7f7ef;--ink:#122f32;--teal:#006658;--tint:#dff4e6;--orange:#c24729;--blue:#4c5bb6;--dim:#486360;--line:#d7e0d9}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+main{width:min(1130px,94%);margin:0 auto;padding:25px 10px 44px}a{color:var(--teal);text-underline-offset:4px}
+header,.brand,.row,nav,.legend,.links,footer{display:flex;align-items:center;gap:12px}
+header,footer,.row,.links{justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:18px;flex-wrap:wrap}
+.brand{font-weight:720;letter-spacing:.03em}.brand svg{width:34px}.brand a{text-decoration:none;color:var(--ink)}
+small,footer{font-size:14px;color:var(--dim)}nav{flex-wrap:wrap;gap:7px;margin:24px 0 28px}nav a{background:#fff;color:var(--dim);text-decoration:none;border:1px solid var(--line);font-size:15px;padding:8px 15px;border-radius:50px}
+nav a[aria-current="page"]{background:var(--teal);border-color:var(--teal);color:white}nav a:hover{border-color:var(--teal)}
+a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #de9332;outline-offset:3px}
+h1{font-size:clamp(25px,3.5vw,40px);line-height:1.3;letter-spacing:-.03em;margin:0}
+#intro{max-width:840px;margin:12px 0 25px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:20px;align-items:start}
+figure,aside{margin:0;padding:22px 24px;min-width:0;border-radius:21px;border:1px solid var(--line);background:#fff}
+aside{background:#e9efe6}aside h2{font-size:18px;margin:0}button{cursor:pointer;border:0;background:none;font:inherit;font-weight:600;color:var(--teal);font-size:14px;padding:4px}
+.setting{margin:24px 0 16px}label{display:block;font-weight:500}output{font-size:18px;color:var(--teal);font-weight:650}input{display:block;width:100%;accent-color:var(--teal);margin:12px 0 3px;min-height:22px;cursor:pointer}
+.setting small{font-size:12px}#summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{padding:0 10px;border-left:3px solid #95ceb5}strong{display:block;font-size:clamp(20px,2.6vw,29px);line-height:1.45}
+.legend{font-size:13px;flex-wrap:wrap;color:var(--dim);justify-content:center;margin:4px 0 6px}.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px}
+#plot{display:block;width:100%;height:auto;margin-top:17px;touch-action:pan-y;cursor:crosshair}
+#hint{border-top:1px solid #c4d7ca;padding-top:14px;font-size:15px;line-height:1.75;color:#355b52}
+figcaption{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;line-height:1.8}
+.details{margin:18px 0 26px;color:var(--dim);font-size:15px}summary{cursor:pointer;font-weight:600;color:var(--teal)}
+.links{background:#143f3c;color:#fff;border-radius:12px;padding:16px 20px;gap:18px;flex-wrap:wrap}.links a{color:#fff}.links a:last-child{color:#caefca;font-size:14px}
+footer{padding:22px 0 0;flex-wrap:wrap}
+@media(max-width:820px){.grid{grid-template-columns:1fr;gap:14px}aside{padding:17px 19px}.setting{margin:12px 0}#hint{padding-top:10px}nav{margin:18px 0 22px}nav a{padding:7px 13px;font-size:14px}}
+@media(max-width:520px){body{font-size:15px}main{width:100%;padding:18px 15px}header{gap:7px;padding-bottom:12px}header>small{font-size:12px}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{text-align:center;padding:7px 2px}figure{padding:17px 12px}#summary{gap:4px}.stat{padding:0 6px}.stat small{font-size:12px}.stat strong{font-size:17px}#plot{margin-top:9px}.legend{gap:8px;font-size:12px}.links{padding:13px 15px;gap:7px}footer{gap:6px;font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 50 50" aria-hidden="true"><path fill="#fdd451" stroke="#143f3c" stroke-width="2.5" d="M8 31 Q2 12 23 11 Q42 7 41 25 Q39 42 20 43 Q9 47 8 31Z"/><path fill="#39835d" stroke="#143f3c" stroke-width="2" d="M26 10Q30 0 46 4Q40 15 26 10Z"/><path d="M15 24Q17 19 22 18" fill="none" stroke="white" stroke-linecap="round" stroke-width="3.5"/></svg><a href="https://u7u7.top/">U7’s Blog</a><span>年末技术笔记</span></div><small>六个可调实验 · 2026.12</small></header>
+<nav aria-label="切换实验"></nav>
+<h1 id="heading"></h1><p id="intro"></p>
+<div class="grid">
+<figure><div id="summary" aria-live="polite"></div>
+<svg id="plot" role="img" aria-label="参数与结果的关系"></svg><div class="legend"></div>
+<figcaption id="verdict"></figcaption></figure>
+<aside><div class="row"><h2>换个条件试试</h2><button type="button" id="reset">恢复原值 ↺</button></div>
+<div id="controls"></div><div id="hint"></div></aside>
+</div>
+<details class="details"><summary>怎么算的？</summary><p id="method"></p></details>
+<div class="links"><a id="read" href="https://u7u7.top/">读原文 ↗</a><a href="https://u7u7.top/downloads/u7-ai-lab-202612-v2.zip">下载配套代码与实验记录 ↓</a></div>
+<footer><span>计算全部在本地完成。图中为教学算例，不能代替实机压测。</span><a href="https://u7u7.top/tags/2026年末技术笔记/">返回年末合集</a></footer>
+<noscript>此页需要 JavaScript。也可下载配套实验包，直接运行脚本。</noscript>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const fmt=(v,n=2)=>Number(v.toFixed(n)).toLocaleString('zh-CN',{maximumFractionDigits:n})
+const colors=['#007462','#c1472a','#4c5bb6']
+const lag=[[0,390],[7,350],[19,60],[39,100],[60,20],[135,30],[155,50]]
+function wait([budget,master]){
+ let fallback=0,sum=0,dist=[]
+ for(const [gap,n] of lag){
+   if(gap>budget)fallback+=n
+   const time=Math.min(budget,gap)+(gap>budget?master:3)
+   dist.push([time,n]);sum+=time*n
+ }
+ let count=0,p95=dist.sort((a,b)=>a[0]-b[0]).find(x=>(count+=x[1])>=950)[0]
+ return [sum/1000,p95,fallback]
+}
+const labs=[
+{key:'wait',name:'副本等待',post:'pg19-wait',title:'让副本多等几毫秒，能少回几次主库？',
+ intro:'固定 1,000 个请求。副本已经追上就读副本，等到上限仍追不上就读主库。看看延迟和回退次数怎样一起变化。',
+ settings:[['等待上限',0,160,1,19,'ms'],['主库读耗时',4,40,1,8,'ms']],
+ hint:'把等待从 19 调到 30，再试 39。注意哪一段里，回主库的次数根本没少。',x:'等待预算 / ms',y:'读耗时 / ms',legend:['平均延迟','P95 延迟'],calc:wait,
+ report:([b,m],[avg,p95,count])=>[[['回主库',count+' 次'],['平均延迟',fmt(avg)+' ms'],['P95',p95+' ms']], '如果全走主库，单次读要 '+m+' ms。当前有 '+(1000-count)+' 次读由副本承担。'+(p95>50?'P95 超过 50 ms，值得单独排查。':'P95 仍在 50 ms 的预算内。')],
+ method:'距副本追上的剩余时间分布为 0、7、19、39、60、135、155 毫秒，各对应 390、350、60、100、20、30、50 次。副本读 3 ms，主库时间可调。横轴为 0 代表应用不等待，绝不能把 0 原样传入 PostgreSQL WAIT 的超时参数。'},
+{key:'draft',name:'投机解码',post:'speculative-decoding',title:'一次多写几步草稿，在哪一步开始变慢？',
+ intro:'目标模型每次生成或校验的固定代价是 10 ms。草稿写得越长，接受量会变多，但被整段丢掉的机会也会上升。',
+ settings:[['草稿长度',0,12,1,4,'步'],['每步接受率',0,100,1,70,'%'],['每步额外开销',0.5,5,0.5,2,'ms']],
+ hint:'试试把接受率拉到 45%，再调高每步开销。如果最优长度变成 0，这组参数下关闭草稿更快。',x:'草稿长度 / 步',y:'相对速度 / 倍',legend:['投机解码','逐个生成'],
+ calc:([k,p,c])=>{let n=1;for(let i=1;i<=k;i++)n+=Math.pow(p/100,i);return[10*n/(10+c*k),1,n]},
+ report:([k,p,c],[rate,_,n],points)=>{let best=points.reduce((a,b)=>a.val[0]>=b.val[0]?a:b);return [[['相对速度',fmt(rate)+' 倍'],['每轮前进',fmt(n)+' 步'],['最佳长度',best.x+' 步']],'本轮用时 '+fmt(10+c*k)+' ms。当前设置'+(rate>=1?'不慢于':'慢于')+'逐个生成。穷举 0 到 12 步，最高约 '+fmt(best.val[0])+' 倍。']},
+ method:'假设每一步通过概率固定为 p，没有提前终止标记。平均前进步数是 1 + p + … + pᵏ。用该长度乘单步成本，再除以本轮的校验与草稿总时间。未模拟批处理。'},
+{key:'dual',name:'双路回读',post:'dualpath-kv-io',title:'一份 24 GB 的历史状态，该分多少给第二条路？',
+ intro:'直读带宽 12 GB/s。借道先从存储读到解码节点，再经计算网络转发。两段能流水重叠，读速上限为 8 GB/s。',
+ settings:[['借道数据',0,24,1,10,'GB'],['可转发带宽',1,16,1,8,'GB/s'],['借道启动延迟',0,2,0.1,0,'秒'],['存储总带宽',8,30,1,30,'GB/s']],
+ hint:'把转发带宽降到 3 GB/s，保持原分配量不变会怎样？再把总带宽降到 12 GB/s，看看多出来的路还有没有用。',x:'借道量 / GB',y:'回读时间 / 秒',legend:['同时走两路','全部直读'],
+ calc:([x,rate,fee,cap])=>[Math.max((24-x)/12,x/Math.min(rate,8)+(x>0?fee:0),24/cap),Math.max(2,24/cap)],
+ report:(a,[t,direct],ps)=>{let best=ps.reduce((a,b)=>a.val[0]<=b.val[0]?a:b);return[[['当前时间',fmt(t)+' s'],['最短时间',fmt(best.val[0])+' s'],['最佳借道',best.x+' GB']],'使用 1 GB 整块分配。当前相对直读'+(t>direct?'慢 ':'节省 ')+fmt(Math.abs(t-direct))+' 秒。同样快时优先少占用转发资源。']},
+ method:'总时间取直读、借道和总供给下界三者的最大值。借道使用存储入口与转发带宽中的较小值，并附加一次启动开销。忽略最后一块转发的尾部时间。'},
+
+{key:'tail',name:'工具长尾',post:'deepseek-parallel-tools',title:'单路偶尔超时，多等几个结果会怎样？',
+ intro:'假设每一路的慢请求比例相同，全部成功才算完成。让几路请求独立变慢，或者每次一起变慢，风险截然不同。',
+ settings:[['必等的工具数',1,20,1,3,'路'],['单路超出预算',0,20,0.5,2,'%']],
+ hint:'把工具数从 3 加到 10，再试 20。若有可选结果，只把必须到齐的路数计入第一项。',x:'必等工具数',y:'超预算比例 / %',legend:['各路相互独立','所有路一起慢'],
+ calc:([n,p])=>[100*(1-Math.pow(1-p/100,n)),p],
+ report:([n,p],[risk])=>[[['独立时',fmt(risk)+'%'],['同时慢',fmt(p)+'%'],['每万单差额',fmt(Math.max(0,(risk-p)*100),0)]],'每一万单中，独立假设下预计有 '+fmt(risk*100,0)+' 单至少缺一路及时结果。一起慢时次数更少，但出问题时所有分支都晚到。'],
+ method:'相互独立时，至少一条晚到的概率是 1 − (1 − p)ⁿ。完全正相关且边际概率相同的例子里，各路一起慢的概率就是 p。两种情况只是对照，并不囊括所有相关结构。'},
+{key:'team',name:'团队复核',post:'agent-team-scaling',title:'多开几个助手，谁能更早交卷？',
+ intro:'5 个助手用 60 分钟完成生成。假设验收难度不变，全部交卷后由同一个人逐份复核，看看加人能省几分钟。',
+ settings:[['助手数量',1,40,1,20,'个'],['每份复核',0,6,0.5,2,'分钟'],['扩展系数',0,1,0.05,0.5,'']],
+ hint:'对比 5 个和 20 个。每份要看 2 分钟时，两个端点都用 70 分钟。再看看中间数量能不能更快。',x:'助手数量',y:'用时 / 分钟',legend:['交付总时间','纯生成时间'],
+ calc:([n,r,a])=>{let y=60*Math.pow(5/n,a);return [y+n*r,y]},
+ report:([n,r,a],[cost,gen],ps)=>{let best=ps.reduce((a,b)=>a.val[0]<=b.val[0]?a:b);return[[['总时间',fmt(cost,1)+' 分'],['人工复核',fmt(n*r,1)+' 分'],['最快人数',best.x+' 个']],'当前生成约 '+fmt(gen,1)+' 分钟，最短交付约 '+fmt(best.val[0],1)+' 分钟。如果复核可以提前开始，这个估计会偏保守。']},
+ method:'生成时间 = 60 × (5 / 人数) 的扩展系数次方。复核时间 = 每份所需分钟数 × 份数。每个助手交一份，假设没有重做或相互等待。'},
+{key:'routing',name:'模型分流',post:'helium-routing',title:'一次答错要补救多久，分流才划算？',
+ intro:'一千张模拟工单。把错误代价换成与调用同口径的成本单位，比较三条路线。调大复杂工单的错误数，看看原来的选择还成立吗？',
+ settings:[['一次错误的代价',0,1200,1,20,'单位'],['分流后总错单',5,35,1,13,'单']],
+ hint:'先把错误代价归零，再调到 7、100、1,000。绿色线一开始便宜，未必一直最便宜。',x:'每单错误代价',y:'总成本 / 单位',legend:['先试答','按类型分流','全部用强模型'],
+ calc:([loss,errors])=>[2200+loss*26,2280+loss*errors,5000+loss*10],
+ report:([cost,err],values)=>{let low=Math.min(...values);return [[['先试答',fmt(values[0],0)],['类型分流',fmt(values[1],0)],['全强模型',fmt(values[2],0)]],'当前成本最低的方案为“'+['先试答','按类型分流','全部用强模型'].filter((v,i)=>values[i]===low).join('、')+'”。如果不同错误的后果相差很大，要先按错误类型分别估算。']},
+ method:'三种策略的调用费依次为 2,200、2,280、5,000。错误数依次为 26、可调值、10。总成本 = 调用费 + 错误数 × 单次代价。这里没有使用任何厂商报价或模型实测成绩。'}
+]
+let mode,values,points,left,width
+const nav=$('nav')
+for(const lab of labs){
+ const link=document.createElement('a');link.href='#'+lab.key;link.textContent=lab.name
+ nav.appendChild(link)
+}
+function init(){
+ mode=labs.find(x=>x.key===location.hash.slice(1))||labs[0]
+ for(let a of nav.children){if(a.hash==='#'+mode.key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ $('#heading').textContent=mode.title
+ $('#intro').textContent=mode.intro
+ $('#hint').textContent=mode.hint
+ $('#method').textContent=mode.method
+ $('#read').href='https://u7u7.top/posts/'+mode.post+'.html'
+ $('#read').textContent='回到「'+mode.name+'」的推导 ↗'
+ $('.legend').innerHTML=mode.legend.map((x,i)=>'<span><i style="background:'+colors[i]+'"></i>'+x+'</span>').join('')
+ values=mode.settings.map(x=>x[4])
+ const list=$('#controls');list.innerHTML=''
+ mode.settings.forEach(([name,min,max,step,value,unit],index)=>{
+  let el=document.createElement('div');el.className='setting'
+  el.innerHTML='<div class="row"><label for="f'+index+'">'+name+'</label><output id="o'+index+'" for="f'+index+'"></output></div><input id="f'+index+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><div class="row"><small>'+min+'</small><small>'+max+'</small></div>'
+  el.querySelector('input').oninput=e=>{values[index]=Number(e.target.value);show()}
+  list.appendChild(el)
+ })
+ $('.details').open=false
+ show()
+}
+function show(){
+ mode.settings.forEach(([name,min,max,step,def,unit],i)=>{$('#o'+i).textContent=fmt(values[i])+' '+unit})
+ const [,min,max,step]=mode.settings[0]
+ points=[]
+ const stride=mode.key==='routing'?10:step
+ for(let x=min;x<=max;x+=stride)points.push({x,val:mode.calc([x,...values.slice(1)])})
+ const cur=mode.calc(values)
+ const [stats,text]=mode.report(values,cur,points)
+ $('#summary').innerHTML=stats.map(([k,v])=>'<div class="stat"><small>'+k+'</small><strong>'+v+'</strong></div>').join('')
+ $('#verdict').textContent=text
+ const plot=$('#plot')
+ const mobile=plot.clientWidth<520
+ let W=mobile?390:640,H=mobile?282:325
+ left=mode.key==='routing'?62:48;width=W-left-22
+ const top=40,bottom=H-49,high=Math.max(0.01,...points.flatMap(p=>p.val.slice(0,mode.legend.length)))
+ const scale=Math.pow(10,Math.floor(Math.log10(high)))
+ const ymax=Math.ceil(high/scale*4)/4*scale
+ const px=x=>left+(x-min)/(max-min)*width
+ const py=y=>bottom-y/ymax*(bottom-top)
+ const label=(x,y,v,anchor='middle',color='#486360')=>'<text font-size="13" text-anchor="'+anchor+'" fill="'+color+'" x="'+x+'" y="'+y+'">'+v+'</text>'
+ let s=label(left,18,mode.y,'start')+label(W/2,H-5,mode.x)
+ for(let i=0;i<=4;i++){
+  let n=ymax*i/4,y=py(n)
+  s+='<path stroke="#d7e0d9" d="M'+left+' '+y+'h'+width+'"/>'+label(left-8,y+4,fmt(n,2),'end')
+ }
+ for(let i=0;i<=4;i++){
+  const n=Math.round(min+(max-min)*i/4)
+  s+=label(px(n),bottom+21,fmt(n))
+ }
+ const pos=px(values[0])
+ s+='<line x1="'+pos+'" y1="'+(top-3)+'" x2="'+pos+'" y2="'+bottom+'" stroke="#102e35" stroke-dasharray="4 4"/>'
+ mode.legend.forEach((v,i)=>{
+  let track=points.map(p=>px(p.x).toFixed(2)+','+py(p.val[i]).toFixed(2)).join(' ')
+  s+='<polyline fill="none" points="'+track+'" stroke="'+colors[i]+'" stroke-width="3.2" stroke-linejoin="round"/><circle cx="'+pos+'" cy="'+py(cur[i])+'" r="5" stroke="white" stroke-width="2" fill="'+colors[i]+'"/>'
+ })
+ plot.setAttribute('viewBox','0 0 '+W+' '+H)
+ plot.setAttribute('aria-label',mode.title+' '+stats.map(x=>x.join(' ')).join('，'))
+ plot.innerHTML=s
+}
+$('#plot').onclick=e=>{
+ let r=e.currentTarget.getBoundingClientRect()
+ let frac=((e.clientX-r.left)/r.width*e.currentTarget.viewBox.baseVal.width-left)/width
+ const input=$('#f0')
+ input.value=Number(input.min)+Math.max(0,Math.min(1,frac))*(Number(input.max)-Number(input.min))
+ values[0]=Number(input.value);show()
+}
+$('#reset').onclick=init
+window.addEventListener('hashchange',init)
+window.addEventListener('resize',show)
+init()
+</script>
+</body>
+</html>
