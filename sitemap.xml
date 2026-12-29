@@ -11,6 +11,69 @@
   </url>
   
   <url>
+    <loc>https://u7u7.top/posts/persistent-reasoning.html</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://u7u7.top/posts/gemini-tool-retrieval.html</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://u7u7.top/posts/dualpath-kv-io.html</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://u7u7.top/posts/deepseek-parallel-tools.html</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://u7u7.top/posts/chrome-mirror-world.html</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://u7u7.top/posts/claude-sky-search.html</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://u7u7.top/posts/jdk27-lts-pqc-notes.html</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://u7u7.top/posts/agentic-workflows.html</loc>
     
     <lastmod>2026-12-29</lastmod>
@@ -30,15 +93,6 @@
   
   <url>
     <loc>https://u7u7.top/posts/model-specializer-leakage.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://u7u7.top/posts/chrome-mirror-world.html</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -83,34 +137,7 @@
   </url>
   
   <url>
-    <loc>https://u7u7.top/posts/persistent-reasoning.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://u7u7.top/posts/agent-team-scaling.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://u7u7.top/posts/claude-sky-search.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://u7u7.top/posts/deepseek-parallel-tools.html</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -137,25 +164,7 @@
   </url>
   
   <url>
-    <loc>https://u7u7.top/posts/dualpath-kv-io.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://u7u7.top/posts/go-synctest.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://u7u7.top/posts/gemini-tool-retrieval.html</loc>
     
     <lastmod>2026-12-29</lastmod>
     
@@ -795,15 +804,6 @@
   
   <url>
     <loc>https://u7u7.top/posts/springboot4-jspecify-null-safety.html</loc>
-    
-    <lastmod>2026-11-03</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://u7u7.top/posts/jdk27-lts-pqc-notes.html</loc>
     
     <lastmod>2026-11-03</lastmod>
     
