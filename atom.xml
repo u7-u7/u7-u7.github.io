@@ -6,7 +6,7 @@
   <link href="https://u7u7.top/atom.xml" rel="self"/>
   
   <link href="https://u7u7.top/"/>
-  <updated>2026-12-29T03:12:28.779Z</updated>
+  <updated>2026-12-29T05:35:36.197Z</updated>
   <id>https://u7u7.top/</id>
   
   <author>
@@ -15,6 +15,37 @@
   </author>
   
   <generator uri="https://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>Kettu 上手指南｜怎么让 Claude Code 改代码、Codex 接着审？</title>
+    <link href="https://u7u7.top/posts/kettu-coding-agents.html"/>
+    <id>https://u7u7.top/posts/kettu-coding-agents.html</id>
+    <published>2026-12-29T05:30:00.000Z</published>
+    <updated>2026-12-29T05:35:36.197Z</updated>
+    
+    <content type="html"><![CDATA[<p>给 Claude Code 发一句“帮我把这篇文章的封面换掉”，等它说改好了，切到 Codex，发一句“帮我审一下刚才的修改”。</p><p>Codex 看了一圈，回你一句“没有发现任何改动”。</p><p>先别急着把 Claude 的聊天记录整段复制过去。<strong>这两个助手，打开的是同一个目录吗？</strong></p><p>最近在看 <a href="https://www.kettu.sh/zh-CN/">Kettu</a>，一款开源的 AI 编程工作台。它能把 Claude Code、Codex、OpenCode、Pi 等编程助手放在一个窗口里，按项目整理会话，旁边就能开文件、看 Git 差异、跑终端。用它来讲刚才这个问题，再合适不过了。</p><h2 id="先看一眼-Kettu-长什么样"><a href="#先看一眼-Kettu-长什么样" class="headerlink" title="先看一眼 Kettu 长什么样"></a>先看一眼 Kettu 长什么样</h2><p><img src="https://img.u7u7.top/blognoteImg/kettu-01112-workbench.webp" alt="Kettu 官方桌面界面，左侧按项目列出会话，中间是 Claude Code 的修改请求，右侧是 Codex 的提问"></p><p><em>图片来自 <a href="https://github.com/KettuAI/Kettu/blob/v0.1.112/README.zh-CN.md">Kettu v0.1.112 的中文 README</a>。</em></p><p>这张图里有两件事同时等人拍板。中间的 Claude Code 想改连续打卡天数的算法，红绿两种颜色把删掉和新增的代码都列了出来。右侧的 Codex 在问，新建笔记时，ID 准备用哪种方式生成。</p><p>如果你也习惯开好几个终端，这种布局最省事的地方，可能就是不用挨个切过去敲一下，看看谁还在跑、谁在等你回答。</p><p>再看两个输入框的左下角。一个写着 <code>habit-tracker</code>，另一个写着 <code>notes-api</code>。它俩连项目都不一样。<strong>同屏只说明我能同时看见它们。至于它们能看见什么，得从各自的项目和会话查起。</strong></p><h2 id="第一次打开，先跑通一个会话"><a href="#第一次打开，先跑通一个会话" class="headerlink" title="第一次打开，先跑通一个会话"></a>第一次打开，先跑通一个会话</h2><p>Kettu 提供 <a href="https://www.kettu.sh/zh-CN/docs/getting-started/install/">macOS、Windows 和 Linux 桌面版</a>。本文按 2026 年 12 月 28 日发布的 <a href="https://github.com/KettuAI/Kettu/releases/tag/v0.1.112">0.1.112</a> 整理。已经在终端用着 Claude Code 或 Codex 的话，可以先沿用现有的安装和账号。模型调用用的是所选服务商的订阅或 API 额度。</p><p>第一次用，我建议先挑一个自己熟悉的小仓库。</p><ol><li>在侧边栏点「新建会话」。Mac 上按 <code>⌘N</code>，Windows 和 Linux 上按 <code>Ctrl+N</code>。</li><li>点输入框下方的文件夹按钮，选项目根目录。旁边再选 Agent 和模型。如果没列出你要的工具，去「设置 → Harness」看程序有没有装好。账号登录和套餐用量则在智能体设置里看。</li><li>输入 <code>@</code> 引用一份你认得的文件，先让它只读。比如“告诉我首页卡片的封面地址从哪儿来，列出文件路径和字段名，先别改。”</li><li>等第一轮结束，再建一个 Codex 会话。打开这条新会话的菜单，选「在分屏中打开」，放到右侧。也可以把侧边栏里的会话直接拖到工作区。</li></ol><p>有个小细节对老用户很友好。在项目的更多操作里可以导入已有会话。之前在终端里排查了一个下午的问题，先看看能不能直接接回来。</p><h2 id="先把右侧面板用起来"><a href="#先把右侧面板用起来" class="headerlink" title="先把右侧面板用起来"></a>先把右侧面板用起来</h2><p>假设左边已经换好了图片地址。我会先点顶栏的 Git 分支名，看它改了哪几行。再从侧边面板打开终端，确认这次构建跑的是哪个目录。对于这个 Hexo 博客，我会在对应目录里启动本地预览，直接看首页缩略图有没有把人物的脸裁掉。</p><p>这比读一句“图片链接有效”多查了一件事。文件能下载，和它放进首页卡片里好不好看，得分开验收。Kettu 还可以在工作台里预览网页、文档等产物，适合边看结果边补充修改意见。</p><p>如果你习惯在两台电脑上工作，0.1.112 还有一个挺实用的变化。输入框里能用 <code>@</code> 指定配对过的电脑。手机端也可以连回电脑，查看差异、回答助手的问题。接手之前，我会先看主机名，再看路径和分支。两台机器上都可能有一个叫 <code>blog</code> 的文件夹。</p><h2 id="三个长得很像的操作"><a href="#三个长得很像的操作" class="headerlink" title="三个长得很像的操作"></a>三个长得很像的操作</h2><div class="table-container"><table><thead><tr><th>我想做的事</th><th>在 Kettu 里怎么选</th><th>还要确认什么</th></tr></thead><tbody><tr><td>一边等测试，一边读另一个需求</td><td>分屏打开两条会话</td><td>哪个窗格正在等待授权</td></tr><tr><td>从某次回答重新试一条思路</td><td>从那条回复另开会话</td><td>对话有了分叉，磁盘文件仍要单独核对</td></tr><tr><td>两边都要修改同一仓库</td><td>给任务分配独立 Git 工作树，或使用工作流的并行分支</td><td>两边的起点、能改的路径、最后如何合并</td></tr></tbody></table></div><p>Git 工作树可以简单理解成同一个仓库的另一份工作目录。两边能看到同一套提交历史，但当前检出的分支、暂存区和正在编辑的文件可以不同。</p><p>换句话说，从某句回复重新开始讨论，和把代码恢复到当时的状态，是两个动作。这个区别光看聊天窗口很难体会。</p><h2 id="我用一张博客封面试了试"><a href="#我用一张博客封面试了试" class="headerlink" title="我用一张博客封面试了试"></a>我用一张博客封面试了试</h2><p>下面是在临时仓库里实际跑过的 Git 实验。为了让结果可以复现，我直接用命令模拟两边的文件修改，没有调用付费模型。需要 Git 2.28 或以上版本，以及 Bash 或 zsh。</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">demo=$(<span class="built_in">mktemp</span> -d)</span><br><span class="line"><span class="built_in">cd</span> <span class="string">&quot;<span class="variable">$demo</span>&quot;</span></span><br><span class="line">git init -q -b main site</span><br><span class="line"><span class="built_in">cd</span> site</span><br><span class="line">git config user.name <span class="string">&quot;Demo&quot;</span></span><br><span class="line">git config user.email <span class="string">&quot;demo@example.invalid&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">printf</span> <span class="string">&#x27;cover: old.webp\n&#x27;</span> &gt; post.md</span><br><span class="line">git add post.md</span><br><span class="line">git commit -qm base</span><br><span class="line">git worktree add -q -b fix/cover ../fix main</span><br><span class="line"><span class="built_in">printf</span> <span class="string">&#x27;cover: fox.webp\n&#x27;</span> &gt; ../fix/post.md</span><br></pre></td></tr></table></figure><p>现在有了两个可以在 Kettu 里打开的目录，执行 <code>git worktree list</code> 就能拿到它们的完整路径。<code>site</code> 留在主分支，<code>fix</code> 负责换图。留在 <code>site</code> 里，分别看一眼两个文件。</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> post.md</span><br><span class="line"><span class="built_in">cat</span> ../fix/post.md</span><br></pre></td></tr></table></figure><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">cover: old.webp</span><br><span class="line">cover: fox.webp</span><br></pre></td></tr></table></figure><p>接下来这两条命令，第一条能看到一行增加、一行删除，第二条什么也没打印。</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">git -C ../fix diff --<span class="built_in">stat</span> HEAD -- post.md</span><br><span class="line">git diff --<span class="built_in">stat</span> main...fix/cover -- post.md</span><br></pre></td></tr></table></figure><p>第一条在 <code>fix</code> 目录里，把文件当前的内容和该工作树的最新提交作比较。第二条比较的是两个分支共同祖先到 <code>fix/cover</code> 最新提交之间的变化。此时修改还在磁盘上，分支指向的提交根本没动。</p><p>把这次修改提交到本地分支，再看一遍。</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">git -C ../fix add post.md</span><br><span class="line">git -C ../fix commit -qm <span class="string">&quot;switch cover&quot;</span></span><br><span class="line">git diff main...fix/cover -- post.md</span><br><span class="line"><span class="built_in">cat</span> post.md</span><br></pre></td></tr></table></figure><p>这回能看到 <code>old.webp</code> 换成了 <code>fox.webp</code>。但最后一行读出来的仍然是 <code>old.webp</code>。主分支没合并，留在原目录直接打开文件，读到旧值很正常。</p><p>这也解释了开头那句“没有发现任何改动”。哪怕两个助手都按你的话认真查过，查的对象不同，结论就能完全相反。</p><h2 id="交给另一个助手时，我会多写两行"><a href="#交给另一个助手时，我会多写两行" class="headerlink" title="交给另一个助手时，我会多写两行"></a>交给另一个助手时，我会多写两行</h2><p>还没提交，想让右边的 Codex 就地审查，我会让它打开左边正在改的那份工作树，再发这段话。</p><blockquote><p>先报出当前仓库根目录和分支，确认你在 fix/cover。用 git status —short 看有没有新文件，再对照 HEAD 检查工作区和暂存区里的修改。只读审查，别改文件。</p></blockquote><p>之所以先看 <code>status</code>，是因为全新且未跟踪的文件不会直接出现在普通的 <code>git diff HEAD</code> 里。</p><p>已经提交，要从主目录跨分支审查，我会换一种说法。</p><blockquote><p>审查 main…fix/cover 这组提交。检查封面链接能不能打开、返回的是否为图片、有没有和站内旧文撞图。需要看完整文件时读 fix/cover 上的版本，给出证据和还没验证的部分。</p></blockquote><p>回到 Kettu，可以点顶栏的分支名，展开未提交的更改或某次提交，再点文件看差异。本地分支和改动走的是 Git，想在里面接着看 GitHub 的 Pull Request 和检查结果，还需要装好并登录 <code>gh</code>。</p><h2 id="什么时候值得用工作流"><a href="#什么时候值得用工作流" class="headerlink" title="什么时候值得用工作流"></a>什么时候值得用工作流</h2><p>偶尔让第二个助手帮忙挑错，分屏就够了。要是每次发布都重复“改稿、查图、预览、确认”这一套，我会考虑 Kettu 的 Workflow。</p><div class="mermaid-wrap"><pre class="mermaid-src" hidden>  flowchart TD    A[确认本次稿件] --&gt; B[核对正文与引用]    A --&gt; C[核对封面与历史用图]    B --&gt; D[合看修改和预览]    C --&gt; D    D --&gt; E{人工确认}    E --&gt;|通过| F[交给发布流程]    E --&gt;|退回| G[标出问题和文件]  </pre></div><p>这是给博客设计的一种分工。在「市场 → 工作流」里能先预览现成的流程图。自己写时，Kettu 的 <code>workflow.yaml</code> 可以把一步的去向写成多个目标，让并行步骤在独立工作树里执行。<code>allowed_paths</code> 约定每一步能编辑哪些路径，<code>you_review</code> 让流程停下来等人确认。</p><p>这里我会刻意让查图的助手只交检查结果。Hexo 的封面字段和正文放在同一个 Markdown 文件里。要是两边都重写整篇文章，哪怕工作树分开了，合并时还是得有人把两份稿子摊开来比。</p><h2 id="谁用起来最划算"><a href="#谁用起来最划算" class="headerlink" title="谁用起来最划算"></a>谁用起来最划算</h2><p>平时只开一条会话，编辑器和终端已经很顺手，可以先试试导入旧会话和看 Diff，没必要一上来配一整套流程。</p><p>如果你经常在 Claude Code 和 Codex 之间交接，同一时间手里有好几个分支，或者总要翻终端找那条待确认的命令，我会建议从两个窗格开始。左边负责改，右边负责找证据。第一次用，先让右边准确说出左边改了哪一行，再决定要不要开第三个。</p><p>之前那篇<a href="/posts/agent-team-scaling.html">《把 5 个 Agent 加到 20 个，多买来的半小时值不值？》</a>聊了怎么分工。</p><h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul><li><a href="https://www.kettu.sh/zh-CN/docs/getting-started/quickstart/">Kettu 快速开始</a> · <a href="https://www.kettu.sh/zh-CN/docs/agents/">智能体与 Harness</a></li><li><a href="https://www.kettu.sh/zh-CN/docs/sessions/sessions/">会话、分屏和导入</a> · <a href="https://www.kettu.sh/zh-CN/docs/workbench/git/">Git 与 Pull Request</a></li><li><a href="https://www.kettu.sh/zh-CN/docs/beyond/workflows/">Kettu 工作流与并行分支</a></li><li><a href="https://git-scm.com/docs/git-worktree">Git 工作树</a> · <a href="https://git-scm.com/docs/git-diff">git diff 的比较范围</a></li></ul><blockquote><p>封面为本站原创 AI 插画。文中的工作台图片来自 Kettu 官方，Git 实验在本地独立仓库中完成。</p></blockquote>]]></content>
+    
+    
+    <summary type="html">从 Kettu 的一张分屏截图出发，走一遍选项目、开会话、看差异和交接审查。再用一个 Git 小实验解释，为什么左边已经改完，右边却看不到变化。</summary>
+    
+    
+    
+    <category term="技术笔记" scheme="https://u7u7.top/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/"/>
+    
+    
+    <category term="Agent" scheme="https://u7u7.top/tags/Agent/"/>
+    
+    <category term="Claude Code" scheme="https://u7u7.top/tags/Claude-Code/"/>
+    
+    <category term="Codex" scheme="https://u7u7.top/tags/Codex/"/>
+    
+    <category term="Git" scheme="https://u7u7.top/tags/Git/"/>
+    
+    <category term="2026年末技术笔记" scheme="https://u7u7.top/tags/2026%E5%B9%B4%E6%9C%AB%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/"/>
+    
+    <category term="Kettu" scheme="https://u7u7.top/tags/Kettu/"/>
+    
+  </entry>
   
   <entry>
     <title>Claude 5.6 更会读图了，能让它看监控判故障吗？</title>
@@ -530,35 +561,6 @@
     <category term="后端" scheme="https://u7u7.top/tags/%E5%90%8E%E7%AB%AF/"/>
     
     <category term="2026年末技术笔记" scheme="https://u7u7.top/tags/2026%E5%B9%B4%E6%9C%AB%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>DeepSeek Super-Agent：把 Agent 当成团队工作流，而不是聊天框</title>
-    <link href="https://u7u7.top/posts/deepseek-super-agent-workflow.html"/>
-    <id>https://u7u7.top/posts/deepseek-super-agent-workflow.html</id>
-    <published>2026-11-20T12:30:00.000Z</published>
-    <updated>2026-11-23T12:47:47.424Z</updated>
-    
-    <content type="html"><![CDATA[<h1 id="DeepSeek-Super-Agent：把-Agent-当成团队工作流，而不是聊天框">DeepSeek Super-Agent：把 Agent 当成团队工作流，而不是聊天框</h1><p>10 月底，DeepSeek Harness 团队公开了 <code>dsh-superagent-prototype</code>。先要把边界说清楚：它是研究原型，不是 DeepSeek 官方产品；代码来自团队日常工作，部分工程设计由 coding agent 完成，仓库明确提示它可能仍有 bug，也不能直接当作生产软件。</p><p>在这几个限制之下，它仍然很值得看。因为它讨论的不是“怎么让模型多调用几个工具”，而是一个更实际的问题：<strong>当 Agent 能替整个团队行动时，怎样避免它同时消耗整个团队的注意力？</strong></p><h2 id="一、它不是一个超级提示词">一、它不是一个超级提示词</h2><p>README 对它的定位很克制：一个面向单个 GitHub 仓库的主动式 coding agent，也可以接入飞书。有人明确请求它做事时，它会创建 work item，在独立的 Agent session 和目录里处理，最后回到原对话提交结果，例如一个 pull request。</p><p>这背后是一套完整的领域模型：</p><div class="mermaid-wrap"><pre class="mermaid-src" hidden>  flowchart LR    A[Source 事件] --&gt; B[Trigger]    B --&gt; C[Eval 评估]    C --&gt; D[Decision 决策]    D --&gt; E[Ticket 工作项]    E --&gt; F[Executor 独立执行]    F --&gt; G[Report 结果]    G --&gt; H[Outbox 回复]  </pre></div><p>这里的 Source 可以是 GitHub，也可以是飞书；Trigger 是一条请求或事件；Eval 判断它是否值得处理；Ticket 记录授权、订阅关系和工作范围；Executor 才真正调用模型、读写文件、运行命令。</p><p>模型只是执行链中的一环，真正决定系统行为的是前后这些状态与边界。</p><h2 id="二、先解决“谁能让它做事”">二、先解决“谁能让它做事”</h2><p>项目哲学里有一句话很关键：<strong>用尽可能少的人类注意力，换取尽可能多的价值。</strong></p><p>这直接推导出授权规则：</p><ul><li>只有被允许的人直接向 Agent 提出请求，才构成有效请求；</li><li>团队可以写规则允许主动工作，但未经验证时先只记录“它本来会做什么”，不直接执行；</li><li>Agent 只在需要人决策、结果可用或无法完成时发言，过程中保持安静；</li><li>每次只问一个具体问题，不把长报告丢给人自己找重点。</li></ul><p>这和很多“全自动 Agent”相反。它不追求一上来就放开权限，而是先把“是否该做”做成可观察、可回滚的决策。</p><h2 id="三、一个-Ticket，一个-Session，一个目录">三、一个 Ticket，一个 Session，一个目录</h2><p>架构文档里最值得借鉴的是执行隔离。每个 Ticket 对应一个 Executor Session 和一个独立目录。主 Session 负责路由、评估、创建 Ticket 和协调；Worker 负责在自己的范围内执行。</p><p>主 Session 和 Executor 的工具集也不同：</p><table><thead><tr><th>角色</th><th>主要工具</th><th>设计意图</th></tr></thead><tbody><tr><td>主 Session</td><td>读资源、路由、评估、创建/重试 Ticket、发送回复</td><td>管流程，不直接扎进代码</td></tr><tr><td>Executor</td><td>读自己的 Ticket、确认、报告、跟随或退回线程</td><td>管执行，不越权对外沟通</td></tr></tbody></table><p>这种拆分比“所有 Agent 共享一个大上下文”更容易控制权限和成本。一个 Ticket 的失败、重启和上下文压缩，也不会污染其他任务。</p><h2 id="四、持久化才是-Agent-的基础设施">四、持久化才是 Agent 的基础设施</h2><p>原型使用单个 SQLite 文件保存 Trigger、Thread、Decision、Ticket、Assignment、Effect 和 Outbox，并限制同一状态目录只能有一个进程写入。</p><p>其中几个细节很工程化：</p><ul><li><strong>Effects 是持久化副作用队列</strong>：数据库事务提交后才执行，失败按指数退避重试；</li><li><strong>Assignment 可以恢复</strong>：宿主停止后，未完成的工作会带着恢复说明重新开始；</li><li><strong>WorkerSlots 控制并发</strong>：人类消息可以额外占用一个槽位，优先唤醒已有工作；</li><li><strong>Outbox 先记账再发送</strong>：避免消息重复，也能判断回复是否因为频道消失而丢弃；</li><li><strong>重启后继续评估</strong>：Prompt、Policy 和设置都带版本，变更会影响正在运行的 Ticket。</li></ul><p>这些不是模型层能力，但正是它们让 Agent 能在真实团队里持续工作。</p><h2 id="五、它仍然只是原型">五、它仍然只是原型</h2><p>官方仓库明确列出了限制：它不是内部版本的完整复刻，文章中的一些设计仍是未来方向；部分记录目前不会自动清理；信任边界和部署隔离仍是 open questions。</p><p>所以更准确的看法是：DeepSeek Super-Agent 提供了一个<strong>可研究的工作流骨架</strong>，不是拿来直接托管生产仓库的成品。</p><h2 id="六、可以马上借鉴的四点">六、可以马上借鉴的四点</h2><ol><li><strong>先定义 Trigger 和准入规则，再授予工具权限。</strong></li><li><strong>每个工作项使用独立 Session 与目录，避免上下文串线。</strong></li><li><strong>所有外部副作用进入持久化队列，并记录回执。</strong></li><li><strong>把“需要人处理的事情”作为面板第一优先级，而不是展示所有 Agent 活动。</strong></li></ol><h2 id="七、我的判断">七、我的判断</h2><p>Super-Agent 的核心不是“多 Agent 自动协作”，而是把 Agent 放进一个有授权、有工作项、有执行边界和审计记录的组织系统里。</p><p>这对后端团队的启发很直接：真正难的不是调用模型，而是让模型的动作像一段可恢复、可审计、可撤销的业务流程。DeepSeek 这个原型把这部分拆得足够细，值得当成架构参考，而不是当成一个开箱即用的“超级员工”。</p><h2 id="参考来源">参考来源</h2><ul><li><code>dsh-superagent-prototype</code> 官方仓库（MIT，研究原型）— <a href="https://github.com/deepseek-ai/dsh-superagent-prototype">https://github.com/deepseek-ai/dsh-superagent-prototype</a></li><li>Philosophy 文档 — <a href="https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/000-philosophy.md">https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/000-philosophy.md</a></li><li>Architecture 文档 — <a href="https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/007-architecture.md">https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/007-architecture.md</a></li><li>DeepSeek Harness — <a href="https://deepseek.com/en/harness/">https://deepseek.com/en/harness/</a></li></ul><blockquote><p>说明：本文依据官方仓库 README 与 docs 整理。该项目明确标注为 research prototype，不是官方产品，也不是生产就绪软件。</p></blockquote>]]></content>
-    
-    
-    <summary type="html">DeepSeek Harness 团队开源了 Super-Agent 原型。它真正有价值的地方不是多代理，而是 Trigger、授权、Ticket、Executor 和持久化效果队列组成的完整工作流。</summary>
-    
-    
-    
-    <category term="技术笔记" scheme="https://u7u7.top/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/"/>
-    
-    
-    <category term="Agent" scheme="https://u7u7.top/tags/Agent/"/>
-    
-    <category term="技术观察" scheme="https://u7u7.top/tags/%E6%8A%80%E6%9C%AF%E8%A7%82%E5%AF%9F/"/>
-    
-    <category term="DeepSeek" scheme="https://u7u7.top/tags/DeepSeek/"/>
-    
-    <category term="Super-Agent" scheme="https://u7u7.top/tags/Super-Agent/"/>
-    
-    <category term="Harness" scheme="https://u7u7.top/tags/Harness/"/>
     
   </entry>
   
