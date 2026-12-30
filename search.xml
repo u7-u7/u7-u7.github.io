@@ -13,20 +13,20 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
       
         <tags>
             
+            <tag> Git </tag>
+            
             <tag> Agent </tag>
             
             <tag> Claude Code </tag>
             
             <tag> Codex </tag>
-            
-            <tag> Git </tag>
             
             <tag> 2026年末技术笔记 </tag>
             
@@ -48,7 +48,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -57,11 +57,11 @@
             
             <tag> Agent </tag>
             
+            <tag> 2026年末技术笔记 </tag>
+            
             <tag> Claude </tag>
             
             <tag> 可观测性 </tag>
-            
-            <tag> 2026年末技术笔记 </tag>
             
         </tags>
       
@@ -79,7 +79,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -88,11 +88,11 @@
             
             <tag> Agent </tag>
             
-            <tag> OpenAI </tag>
+            <tag> 2026年末技术笔记 </tag>
             
             <tag> 后端 </tag>
             
-            <tag> 2026年末技术笔记 </tag>
+            <tag> OpenAI </tag>
             
         </tags>
       
@@ -110,7 +110,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -119,11 +119,11 @@
             
             <tag> Agent </tag>
             
-            <tag> Gemini </tag>
+            <tag> 2026年末技术笔记 </tag>
             
             <tag> 后端 </tag>
             
-            <tag> 2026年末技术笔记 </tag>
+            <tag> Gemini </tag>
             
         </tags>
       
@@ -136,12 +136,12 @@
       <link href="/posts/blog-rrf-lab.html"/>
       <url>/posts/blog-rrf-lab.html</url>
       
-        <content type="html"><![CDATA[<p>我原先觉得，把两张榜单合起来，好歹能比只看标题稳一点。重新检查排序代码以后，我不敢这么说了。</p><p>拿博客里的 30 篇文章、16 条查询做实验，只搜标题，第一位答对 9 条；把标题和正文两个榜单融合，答对 11 条。当时我最关心的是，为什么“Skill 入门”这道题从第三名掉到了第五。</p><p>后来我只改了一行同分排序。没有新文章，没有新问题，没有换分词，也没有调融合参数。标题榜变成 <strong>12 条</strong>，融合榜还是 <strong>11 条</strong>。</p><p>我想找的是搜索算法的优势，差点把文章标识的字母顺序当成了答案。</p><h2 id="先给搜索出张小卷子"><a href="#先给搜索出张小卷子" class="headerlink" title="先给搜索出张小卷子"></a>先给搜索出张小卷子</h2><p>我从本站公开的 <code>search.xml</code> 里取了截至 11 月 20 日的 30 篇技术笔记。为了避免把本篇实验报告也搜进去，脚本里固定了 30 个文章标识。每条查询先指定一篇希望找回的旧文，然后才跑排名。</p><p>有的查询是明确的名词，比如“JSpecify”。有的是只记得几个关键词，比如“触发器 队列”。还有的比较含糊，比如“广告怎么隔离”。</p><p>这是我自己拟的 16 道题，测的是能不能找回记忆中那篇文章，没有取读者的搜索记录。遇到同时有好几篇说得通的情况，评分仍然只认提前选好的那篇。这个限制，后面真会碰上。</p><h2 id="两个很朴素的搜索器"><a href="#两个很朴素的搜索器" class="headerlink" title="两个很朴素的搜索器"></a>两个很朴素的搜索器</h2><p>一条路只搜标题，另一条路只搜去掉 HTML 标签后的正文。英文和数字按连续字母数字串切开，中文连续取相邻两个字。比如“浏览器操作”得到“浏览、览器、器操、操作”。</p><p>每篇文章的分数就是与查询重合的不同词块数，同分按文章标识的字典序排列。零分不入选，每路最多五篇。这个打分很粗，没有跑向量模型，也没有做同义词扩展。好处是出了问题，可以直接数出来为什么。</p><p>接着用 RRF，也就是倒数排名融合。每张榜上排第 <code>r</code> 的文章贡献 <code>1 / (k + r)</code>，没出现就不加分。两路相加再排序，名次从 1 开始。</p><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> collections <span class="keyword">import</span> Counter</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">fuse</span>(<span class="params">title_hits, body_hits, k=<span class="number">60</span></span>):</span><br><span class="line">    scores = Counter()</span><br><span class="line">    <span class="keyword">for</span> hits <span class="keyword">in</span> (title_hits, body_hits):</span><br><span class="line">        <span class="keyword">for</span> rank, slug <span class="keyword">in</span> <span class="built_in">enumerate</span>(hits[:<span class="number">5</span>], <span class="number">1</span>):</span><br><span class="line">            scores[slug] += <span class="number">1</span> / (k + rank)</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">sorted</span>(scores, key=<span class="keyword">lambda</span> s: (-scores[s], s))[:<span class="number">5</span>]</span><br></pre></td></tr></table></figure><h2 id="先看整体，再挑一个输掉的例子"><a href="#先看整体，再挑一个输掉的例子" class="headerlink" title="先看整体，再挑一个输掉的例子"></a>先看整体，再挑一个输掉的例子</h2><p><img src="https://img.u7u7.top/blognoteImg/u7-dec26-rrf.webp" alt="标题和正文各自首位命中 9 条，合并后命中 11 条，融合与标题的前三命中同为 13 条"></p><div class="table-container"><table><thead><tr><th>检索方式</th><th style="text-align:right">首位命中</th><th style="text-align:right">前三命中</th><th style="text-align:right">MRR@5</th></tr></thead><tbody><tr><td>标题</td><td style="text-align:right">9 / 16</td><td style="text-align:right">13 / 16</td><td style="text-align:right">0.667</td></tr><tr><td>正文</td><td style="text-align:right">9 / 16</td><td style="text-align:right">11 / 16</td><td style="text-align:right">0.648</td></tr><tr><td>RRF</td><td style="text-align:right">11 / 16</td><td style="text-align:right">13 / 16</td><td style="text-align:right">0.768</td></tr></tbody></table></div><p>最后一列是目标排名倒数的平均值。排第一得 1 分，排第二得 0.5，前五没有就得 0。融合后首位多命中两次，但如果我本来就愿意看前三条，它和只看标题打了平手。</p><p>先看一次赢的。“Redis 向量”这道题，<a href="/posts/redis-8-4-boundary.html">Redis 那篇</a> 在标题榜排第二、正文榜第一。讲 Elasticsearch 的文章分别排第一、第三。前者两边加起来约 0.032522，后者约 0.032266。差距很小，刚好交换了位置。</p><p>再看“Skill 入门”。我想找的是<a href="/posts/skill-literacy-dev-skill-workflow.html">这篇扫盲笔记</a>。标题榜第三，正文没挤进前五，只有 <code>1/63</code>。半年复盘那篇虽然没上标题榜，却是正文第一，拿到 <code>1/61</code>。还有几篇同时在两张榜上出现，最后把目标挤到了第五。</p><h2 id="我是从哪一行发现不对劲的"><a href="#我是从哪一行发现不对劲的" class="headerlink" title="我是从哪一行发现不对劲的"></a>我是从哪一行发现不对劲的</h2><p>我把 <code>k</code> 换成 1、10、60 重跑。首位命中、前三命中和 MRR@5 竟然都没变。这件事促使我翻回去看最初那两个搜索器。</p><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">top</span>(<span class="params">scores</span>):</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">sorted</span>((k <span class="keyword">for</span> k <span class="keyword">in</span> scores <span class="keyword">if</span> scores[k] &gt; <span class="number">0</span>),</span><br><span class="line">                  key=<span class="keyword">lambda</span> k: (-scores[k], k))[:<span class="number">5</span>]</span><br></pre></td></tr></table></figure><p>第一项按命中词块数降序。第二项那个不起眼的 <code>k</code> 是文章标识。分数一样，标识排在前面的文章先上榜。我当时只是想每次运行结果一样，这个选择很方便。可一旦它开始替搜索器决定“哪几篇文章值得看”，就不能当作无关紧要的实现细节了。</p><p>“Skill 入门”恰好撞上了这个问题。标题里有三篇并列最高，正文也有三篇并列最高。换成“多个 AI 一起写代码”，标题一共十篇并列第一，而我只取五篇。融合器还没开始算分，一半文章先被第二排序键淘汰了。</p><p>要验证这个怀疑，不需要上新模型。我把文章标识先按反向字典序排好，给每篇一个编号，随后让三处同分处理都按这个编号来。每篇文章命中的词块数量原封不动。</p><div class="table-container"><table><thead><tr><th>同分时怎么排</th><th style="text-align:right">标题首位</th><th style="text-align:right">正文首位</th><th style="text-align:right">融合首位</th><th>标题与融合的 MRR@5</th></tr></thead><tbody><tr><td>正向字典序</td><td style="text-align:right">9</td><td style="text-align:right">9</td><td style="text-align:right">11</td><td>0.667 / 0.768</td></tr><tr><td>反向字典序</td><td style="text-align:right">12</td><td style="text-align:right">8</td><td style="text-align:right">11</td><td>0.750 / 0.750</td></tr></tbody></table></div><p>正序和倒序都能精确复现。两者都没有理由比对方更懂读者。</p><h2 id="把同分顺序打乱一千次"><a href="#把同分顺序打乱一千次" class="headerlink" title="把同分顺序打乱一千次"></a>把同分顺序打乱一千次</h2><p>接下来我固定原来的 16 道题。每轮打乱 30 篇文章的顺序，同一个顺序同时给标题、正文和融合三张榜处理平分。这样做保留了三张榜之间的关联。如果每张榜都各洗各的，就顺便改了另一个条件。</p><p><img src="https://img.u7u7.top/blognoteImg/u7-lab26-rrf-rank.webp" alt="一千次不同的同分排序里，融合首位命中数高于标题四百一十九轮、持平三百七十七轮、低于标题二百零四轮"></p><p>1000 轮里，融合有 419 轮赢、377 轮平、204 轮输。标题榜首位平均命中 10.375 题，融合榜是 10.682 题。平均差距只有 0.307 题，比第一次直观看到的 2 题要小得多。</p><p>我更想看每一道题的变化。下面只列四道。每个数字表示在 1,000 种同分排列下，目标文章有多少次排到第一。</p><div class="table-container"><table><thead><tr><th>查询</th><th style="text-align:right">标题</th><th style="text-align:right">正文</th><th style="text-align:right">融合</th></tr></thead><tbody><tr><td>Redis 向量</td><td style="text-align:right">473</td><td style="text-align:right">1,000</td><td style="text-align:right">790</td></tr><tr><td>Skill 入门</td><td style="text-align:right">327</td><td style="text-align:right">0</td><td style="text-align:right">115</td></tr><tr><td>OpenClaw 分工</td><td style="text-align:right">474</td><td style="text-align:right">502</td><td style="text-align:right">877</td></tr><tr><td>11 月 大厂盘点</td><td style="text-align:right">1,000</td><td style="text-align:right">120</td><td style="text-align:right">688</td></tr></tbody></table></div><p>我最意外的是最后一行。标题本来就给了一个非常确定的答案，正文里却有七篇同分争第一。两路一人一票，把原本确定的事情变成了一次抽签。相反，“OpenClaw 分工”这题两个榜单都不够果断，却因为交集里恰好有目标文章，合起来更稳了。</p><p>这也提醒我别把 1,000 次排列当成 16,000 个真实用户。仍然只有 16 条由我自己出的题，甚至连问题的措辞也没变。它能测出实现对平分规则有多敏感，不能证明下一位读者的点击率会涨多少。</p><h2 id="如果只给我一天改站内搜索"><a href="#如果只给我一天改站内搜索" class="headerlink" title="如果只给我一天改站内搜索"></a>如果只给我一天改站内搜索</h2><p>我会先把每轮的并列数量和第五名截断位置打出来。并列第一有十篇，说明这个打分函数太容易给人同一个答案。先把完整产品名、标题里的连续短语和只有少数文章出现的词区别对待。若第 5 名和第 6 名同分，让整组进入下一轮再排序。要观察的是目标文章有没有先活过召回这一关，以及多花了多少计算。</p><p>还有一类题需要改评估。“广告怎么隔离”两路都没把我指定的架构文章送进前五，却先找到了另一篇也能解释部分问题的文章。读者只想了解主题时，相关答案可以有好几篇；我在找记忆中的旧文时，答对的可能只有一篇。下一批题我会把这两种意图分开，前者允许多篇相关文档，后者继续看目标排名。</p><p>至于给“入门”补一个“扫盲”的别名，我会保留这个候选改动，但不再用最先提醒我这个问题的那条查询当验收。要是每次看完错题就把答案加进词表，最后只会做出一个很会背这十六道题的搜索框。</p><h2 id="复现这次改判"><a href="#复现这次改判" class="headerlink" title="复现这次改判"></a>复现这次改判</h2><p>下载<a href="/downloads/u7-ai-lab-202612-v2.zip" target="_blank" rel="noopener" download>第二版实验包</a>和<a href="/search.xml" target="_blank" rel="noopener" download>公开索引</a>，把 <code>search.xml</code> 放在脚本旁边。用 Python 标准库即可运行。</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 rrf.py search.xml</span><br><span class="line">python3 16_ties.py search.xml</span><br></pre></td></tr></table></figure><p>第一条复现原版题目和参数变化。第二条打印正反字典序的结果、各题并列数、1,000 轮差值分布和逐题统计。原始记录保留在包里，旧文章编辑后可以对照差异。要完全固定输入，可以下载<a href="https://raw.githubusercontent.com/u7-u7/u7-u7.github.io/be456a510fe3575d3bf2c23f3b0401d691f14994/search.xml">实验时的索引快照</a>。</p><p>我没有改线上搜索排序。这次最值得留下的改动，是在以后每份检索实验的结果后面，多问一句，“把同分的顺序换一下，这个结论还在吗？”</p><h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul><li><a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion">Elastic · Reciprocal rank fusion，排名公式、候选窗口与参数</a></li></ul><blockquote><p>年末回顾 · 按 12 月 26 日归档，2026 年 12 月 29 日补写发布。封面来自 <a href="https://himitunonikki2023.blog.fc2.com/blog-entry-42.html">U-CHAN · 二次元いらすと屋</a>。</p></blockquote>]]></content>
+        <content type="html"><![CDATA[<p>我原先觉得，把两张榜单合起来，好歹能比只看标题稳一点。重新检查排序代码以后，我不敢这么说了。</p><p>拿博客里的 30 篇文章、16 条查询做实验，只搜标题，第一位答对 9 条；把标题和正文两个榜单融合，答对 11 条。当时我最关心的是，为什么“Skill 入门”这道题从第三名掉到了第五。</p><p>后来我只改了一行同分排序。没有新文章，没有新问题，没有换分词，也没有调融合参数。标题榜变成 <strong>12 条</strong>，融合榜还是 <strong>11 条</strong>。</p><p>我想找的是搜索算法的优势，差点把文章标识的字母顺序当成了答案。</p><h2 id="先给搜索出张小卷子">先给搜索出张小卷子</h2><p>我从本站公开的 <code>search.xml</code> 里取了截至 11 月 20 日的 30 篇技术笔记。为了避免把本篇实验报告也搜进去，脚本里固定了 30 个文章标识。每条查询先指定一篇希望找回的旧文，然后才跑排名。</p><p>有的查询是明确的名词，比如“JSpecify”。有的是只记得几个关键词，比如“触发器 队列”。还有的比较含糊，比如“广告怎么隔离”。</p><p>这是我自己拟的 16 道题，测的是能不能找回记忆中那篇文章，没有取读者的搜索记录。遇到同时有好几篇说得通的情况，评分仍然只认提前选好的那篇。这个限制，后面真会碰上。</p><h2 id="两个很朴素的搜索器">两个很朴素的搜索器</h2><p>一条路只搜标题，另一条路只搜去掉 HTML 标签后的正文。英文和数字按连续字母数字串切开，中文连续取相邻两个字。比如“浏览器操作”得到“浏览、览器、器操、操作”。</p><p>每篇文章的分数就是与查询重合的不同词块数，同分按文章标识的字典序排列。零分不入选，每路最多五篇。这个打分很粗，没有跑向量模型，也没有做同义词扩展。好处是出了问题，可以直接数出来为什么。</p><p>接着用 RRF，也就是倒数排名融合。每张榜上排第 <code>r</code> 的文章贡献 <code>1 / (k + r)</code>，没出现就不加分。两路相加再排序，名次从 1 开始。</p><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> collections <span class="keyword">import</span> Counter</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">fuse</span>(<span class="params">title_hits, body_hits, k=<span class="number">60</span></span>):</span><br><span class="line">    scores = Counter()</span><br><span class="line">    <span class="keyword">for</span> hits <span class="keyword">in</span> (title_hits, body_hits):</span><br><span class="line">        <span class="keyword">for</span> rank, slug <span class="keyword">in</span> <span class="built_in">enumerate</span>(hits[:<span class="number">5</span>], <span class="number">1</span>):</span><br><span class="line">            scores[slug] += <span class="number">1</span> / (k + rank)</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">sorted</span>(scores, key=<span class="keyword">lambda</span> s: (-scores[s], s))[:<span class="number">5</span>]</span><br></pre></td></tr></table></figure><h2 id="先看整体，再挑一个输掉的例子">先看整体，再挑一个输掉的例子</h2><p><img src="https://img.u7u7.top/blognoteImg/u7-dec26-rrf.webp" alt="标题和正文各自首位命中 9 条，合并后命中 11 条，融合与标题的前三命中同为 13 条"></p><table><thead><tr><th>检索方式</th><th style="text-align:right">首位命中</th><th style="text-align:right">前三命中</th><th style="text-align:right">MRR@5</th></tr></thead><tbody><tr><td>标题</td><td style="text-align:right">9 / 16</td><td style="text-align:right">13 / 16</td><td style="text-align:right">0.667</td></tr><tr><td>正文</td><td style="text-align:right">9 / 16</td><td style="text-align:right">11 / 16</td><td style="text-align:right">0.648</td></tr><tr><td>RRF</td><td style="text-align:right">11 / 16</td><td style="text-align:right">13 / 16</td><td style="text-align:right">0.768</td></tr></tbody></table><p>最后一列是目标排名倒数的平均值。排第一得 1 分，排第二得 0.5，前五没有就得 0。融合后首位多命中两次，但如果我本来就愿意看前三条，它和只看标题打了平手。</p><p>先看一次赢的。“Redis 向量”这道题，<a href="/posts/redis-8-4-boundary.html">Redis 那篇</a> 在标题榜排第二、正文榜第一。讲 Elasticsearch 的文章分别排第一、第三。前者两边加起来约 0.032522，后者约 0.032266。差距很小，刚好交换了位置。</p><p>再看“Skill 入门”。我想找的是<a href="/posts/skill-literacy-dev-skill-workflow.html">这篇扫盲笔记</a>。标题榜第三，正文没挤进前五，只有 <code>1/63</code>。半年复盘那篇虽然没上标题榜，却是正文第一，拿到 <code>1/61</code>。还有几篇同时在两张榜上出现，最后把目标挤到了第五。</p><h2 id="我是从哪一行发现不对劲的">我是从哪一行发现不对劲的</h2><p>我把 <code>k</code> 换成 1、10、60 重跑。首位命中、前三命中和 MRR@5 竟然都没变。这件事促使我翻回去看最初那两个搜索器。</p><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">top</span>(<span class="params">scores</span>):</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">sorted</span>((k <span class="keyword">for</span> k <span class="keyword">in</span> scores <span class="keyword">if</span> scores[k] &gt; <span class="number">0</span>),</span><br><span class="line">                  key=<span class="keyword">lambda</span> k: (-scores[k], k))[:<span class="number">5</span>]</span><br></pre></td></tr></table></figure><p>第一项按命中词块数降序。第二项那个不起眼的 <code>k</code> 是文章标识。分数一样，标识排在前面的文章先上榜。我当时只是想每次运行结果一样，这个选择很方便。可一旦它开始替搜索器决定“哪几篇文章值得看”，就不能当作无关紧要的实现细节了。</p><p>“Skill 入门”恰好撞上了这个问题。标题里有三篇并列最高，正文也有三篇并列最高。换成“多个 AI 一起写代码”，标题一共十篇并列第一，而我只取五篇。融合器还没开始算分，一半文章先被第二排序键淘汰了。</p><p>要验证这个怀疑，不需要上新模型。我把文章标识先按反向字典序排好，给每篇一个编号，随后让三处同分处理都按这个编号来。每篇文章命中的词块数量原封不动。</p><table><thead><tr><th>同分时怎么排</th><th style="text-align:right">标题首位</th><th style="text-align:right">正文首位</th><th style="text-align:right">融合首位</th><th>标题与融合的 MRR@5</th></tr></thead><tbody><tr><td>正向字典序</td><td style="text-align:right">9</td><td style="text-align:right">9</td><td style="text-align:right">11</td><td>0.667 / 0.768</td></tr><tr><td>反向字典序</td><td style="text-align:right">12</td><td style="text-align:right">8</td><td style="text-align:right">11</td><td>0.750 / 0.750</td></tr></tbody></table><p>正序和倒序都能精确复现。两者都没有理由比对方更懂读者。</p><h2 id="把同分顺序打乱一千次">把同分顺序打乱一千次</h2><p>接下来我固定原来的 16 道题。每轮打乱 30 篇文章的顺序，同一个顺序同时给标题、正文和融合三张榜处理平分。这样做保留了三张榜之间的关联。如果每张榜都各洗各的，就顺便改了另一个条件。</p><p><img src="https://img.u7u7.top/blognoteImg/u7-lab26-rrf-rank.webp" alt="一千次不同的同分排序里，融合首位命中数高于标题四百一十九轮、持平三百七十七轮、低于标题二百零四轮"></p><p>1000 轮里，融合有 419 轮赢、377 轮平、204 轮输。标题榜首位平均命中 10.375 题，融合榜是 10.682 题。平均差距只有 0.307 题，比第一次直观看到的 2 题要小得多。</p><p>我更想看每一道题的变化。下面只列四道。每个数字表示在 1,000 种同分排列下，目标文章有多少次排到第一。</p><table><thead><tr><th>查询</th><th style="text-align:right">标题</th><th style="text-align:right">正文</th><th style="text-align:right">融合</th></tr></thead><tbody><tr><td>Redis 向量</td><td style="text-align:right">473</td><td style="text-align:right">1,000</td><td style="text-align:right">790</td></tr><tr><td>Skill 入门</td><td style="text-align:right">327</td><td style="text-align:right">0</td><td style="text-align:right">115</td></tr><tr><td>OpenClaw 分工</td><td style="text-align:right">474</td><td style="text-align:right">502</td><td style="text-align:right">877</td></tr><tr><td>11 月 大厂盘点</td><td style="text-align:right">1,000</td><td style="text-align:right">120</td><td style="text-align:right">688</td></tr></tbody></table><p>我最意外的是最后一行。标题本来就给了一个非常确定的答案，正文里却有七篇同分争第一。两路一人一票，把原本确定的事情变成了一次抽签。相反，“OpenClaw 分工”这题两个榜单都不够果断，却因为交集里恰好有目标文章，合起来更稳了。</p><p>这也提醒我别把 1,000 次排列当成 16,000 个真实用户。仍然只有 16 条由我自己出的题，甚至连问题的措辞也没变。它能测出实现对平分规则有多敏感，不能证明下一位读者的点击率会涨多少。</p><h2 id="如果只给我一天改站内搜索">如果只给我一天改站内搜索</h2><p>我会先把每轮的并列数量和第五名截断位置打出来。并列第一有十篇，说明这个打分函数太容易给人同一个答案。先把完整产品名、标题里的连续短语和只有少数文章出现的词区别对待。若第 5 名和第 6 名同分，让整组进入下一轮再排序。要观察的是目标文章有没有先活过召回这一关，以及多花了多少计算。</p><p>还有一类题需要改评估。“广告怎么隔离”两路都没把我指定的架构文章送进前五，却先找到了另一篇也能解释部分问题的文章。读者只想了解主题时，相关答案可以有好几篇；我在找记忆中的旧文时，答对的可能只有一篇。下一批题我会把这两种意图分开，前者允许多篇相关文档，后者继续看目标排名。</p><p>至于给“入门”补一个“扫盲”的别名，我会保留这个候选改动，但不再用最先提醒我这个问题的那条查询当验收。要是每次看完错题就把答案加进词表，最后只会做出一个很会背这十六道题的搜索框。</p><h2 id="复现这次改判">复现这次改判</h2><p>下载<a href="/downloads/u7-ai-lab-202612-v2.zip" target="_blank" rel="noopener" download>第二版实验包</a>和<a href="/search.xml" target="_blank" rel="noopener" download>公开索引</a>，把 <code>search.xml</code> 放在脚本旁边。用 Python 标准库即可运行。</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 rrf.py search.xml</span><br><span class="line">python3 16_ties.py search.xml</span><br></pre></td></tr></table></figure><p>第一条复现原版题目和参数变化。第二条打印正反字典序的结果、各题并列数、1,000 轮差值分布和逐题统计。原始记录保留在包里，旧文章编辑后可以对照差异。要完全固定输入，可以下载<a href="https://raw.githubusercontent.com/u7-u7/u7-u7.github.io/be456a510fe3575d3bf2c23f3b0401d691f14994/search.xml">实验时的索引快照</a>。</p><p>我没有改线上搜索排序。这次最值得留下的改动，是在以后每份检索实验的结果后面，多问一句，“把同分的顺序换一下，这个结论还在吗？”</p><h2 id="参考资料">参考资料</h2><ul><li><a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion">Elastic · Reciprocal rank fusion，排名公式、候选窗口与参数</a></li></ul><blockquote><p>年末回顾 · 按 12 月 26 日归档，2026 年 12 月 29 日补写发布。封面来自 <a href="https://himitunonikki2023.blog.fc2.com/blog-entry-42.html">U-CHAN · 二次元いらすと屋</a>。</p></blockquote>]]></content>
       
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
@@ -152,11 +152,11 @@
             
             <tag> Elasticsearch </tag>
             
-            <tag> Hexo </tag>
-            
             <tag> 2026年末技术笔记 </tag>
             
             <tag> 搜索 </tag>
+            
+            <tag> Hexo </tag>
             
         </tags>
       
@@ -174,7 +174,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -183,11 +183,11 @@
             
             <tag> Agent </tag>
             
-            <tag> OpenAI </tag>
+            <tag> 2026年末技术笔记 </tag>
             
             <tag> 后端 </tag>
             
-            <tag> 2026年末技术笔记 </tag>
+            <tag> OpenAI </tag>
             
         </tags>
       
@@ -205,7 +205,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -214,9 +214,9 @@
             
             <tag> AI </tag>
             
-            <tag> 2026年末技术笔记 </tag>
-            
             <tag> 测试 </tag>
+            
+            <tag> 2026年末技术笔记 </tag>
             
             <tag> 机器学习 </tag>
             
@@ -236,20 +236,20 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> Gemini </tag>
-            
-            <tag> 后端 </tag>
-            
             <tag> 2026年末技术笔记 </tag>
             
             <tag> 大模型 </tag>
+            
+            <tag> 后端 </tag>
+            
+            <tag> Gemini </tag>
             
         </tags>
       
@@ -267,7 +267,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -276,9 +276,9 @@
             
             <tag> Agent </tag>
             
-            <tag> Claude </tag>
-            
             <tag> 2026年末技术笔记 </tag>
+            
+            <tag> Claude </tag>
             
             <tag> 工程效率 </tag>
             
@@ -298,7 +298,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -307,11 +307,11 @@
             
             <tag> Agent </tag>
             
+            <tag> 2026年末技术笔记 </tag>
+            
             <tag> DeepSeek </tag>
             
             <tag> 后端 </tag>
-            
-            <tag> 2026年末技术笔记 </tag>
             
         </tags>
       
@@ -329,20 +329,20 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 缓存 </tag>
-            
             <tag> 2026年末技术笔记 </tag>
             
             <tag> 推理优化 </tag>
             
             <tag> 大模型 </tag>
+            
+            <tag> 缓存 </tag>
             
         </tags>
       
@@ -360,7 +360,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -369,9 +369,9 @@
             
             <tag> AI </tag>
             
-            <tag> Claude </tag>
-            
             <tag> 2026年末技术笔记 </tag>
+            
+            <tag> Claude </tag>
             
             <tag> 天文 </tag>
             
@@ -391,7 +391,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -400,11 +400,11 @@
             
             <tag> Agent </tag>
             
+            <tag> 2026年末技术笔记 </tag>
+            
             <tag> GitHub </tag>
             
             <tag> 后端 </tag>
-            
-            <tag> 2026年末技术笔记 </tag>
             
         </tags>
       
@@ -422,20 +422,20 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 分布式系统 </tag>
-            
-            <tag> DeepSeek </tag>
-            
             <tag> 2026年末技术笔记 </tag>
             
             <tag> 推理优化 </tag>
+            
+            <tag> DeepSeek </tag>
+            
+            <tag> 分布式系统 </tag>
             
         </tags>
       
@@ -453,18 +453,18 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> DeepSeek </tag>
-            
             <tag> 2026年末技术笔记 </tag>
             
             <tag> 推理优化 </tag>
+            
+            <tag> DeepSeek </tag>
             
             <tag> 大模型 </tag>
             
@@ -484,7 +484,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -493,11 +493,11 @@
             
             <tag> Agent </tag>
             
-            <tag> 2026年末技术笔记 </tag>
+            <tag> Chrome </tag>
             
             <tag> 测试 </tag>
             
-            <tag> Chrome </tag>
+            <tag> 2026年末技术笔记 </tag>
             
         </tags>
       
@@ -515,20 +515,20 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 后端 </tag>
+            <tag> 测试 </tag>
             
             <tag> 2026年末技术笔记 </tag>
             
-            <tag> Go </tag>
+            <tag> 后端 </tag>
             
-            <tag> 测试 </tag>
+            <tag> Go </tag>
             
         </tags>
       
@@ -541,12 +541,12 @@
       <link href="/posts/search-for-agents.html"/>
       <url>/posts/search-for-agents.html</url>
       
-        <content type="html"><![CDATA[<p>我照着 Cloudflare 的文档，向它自己的站内搜索接口问了一句，怎么在网站上开启 Search for Agents？</p><p>返回 <code>HTTP 200</code>，响应正文 36 字节。去掉标题和空行，剩下三个词。</p><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">No results found.</span><br></pre></td></tr></table></figure><p>我把问题缩短到只剩产品名 <code>Search for Agents</code>，再发一次。十条结果，第一条就是我要的文档。<strong>一个最容易被误诊成“网站没开通”的问题，改了几个字，症状就消失了。</strong></p><p><img src="https://img.u7u7.top/blognoteImg/u7-lab26-search-output.webp" alt="四个查询都返回 200，英文问句和 R2 都为空，Workers KV 和 Search for Agents 各返回十个片段"></p><p>这件事值得单独写一篇，尤其是做个人博客的人。我们费了不少心思让搜索引擎收录文章。一个 AI 助手真的来查资料时，它从哪儿知道该怎么搜？一次搜不到，又会怎么解释？</p><h2 id="访客先读哪一行"><a href="#访客先读哪一行" class="headerlink" title="访客先读哪一行"></a>访客先读哪一行</h2><p>11 月 25 日，Cloudflare 发布了 Search for Agents。站长为域名启用之后，Cloudflare 建立 AI Search 实例，抓取、索引并暴露搜索入口。访客不用先知道 Hexo 把搜索按钮藏在哪儿，也不用读一遍前端 JavaScript。</p><p>对已经开启该功能并完成索引的网站，Cloudflare 会在页面上提供搜索入口的描述。按目前的文档，可以看到类似这样的元数据。</p><figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">meta</span> <span class="attr">name</span>=<span class="string">&quot;agent:endpoint&quot;</span></span></span><br><span class="line"><span class="tag">      <span class="attr">content</span>=<span class="string">&quot;https://example.com/.well-known/search?q=&#123;query&#125;&quot;</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">meta</span> <span class="attr">name</span>=<span class="string">&quot;agent:method&quot;</span> <span class="attr">content</span>=<span class="string">&quot;GET&quot;</span>&gt;</span></span><br></pre></td></tr></table></figure><p>客户端先读站点声明，再按模板填入查询词。服务还支持 HTTP <code>QUERY</code>，把查询放在纯文本请求体里。这个入口需要站点先开通，别给随便一个域名加上这个后缀就认定它有搜索能力。</p><div class="mermaid-wrap"><pre class="mermaid-src" hidden>  flowchart TD    A[读到一篇文章] --&gt; B{有搜索声明吗}    B --&gt;|有| C[向本站检索相关文章片段]    B --&gt;|没有| D[回到归档或普通站内搜索]    C --&gt; E[按来源页归并结果]    E --&gt; F[打开原文核对版本和上下文]    D --&gt; F  </pre></div><p>返回的是可供阅读的 Markdown 内容。最后怎么回答、要不要再查一次、引用哪一段，仍由访客使用的模型和应用决定。这一点挺适合个人博客，作者可以把精力放在整理文章和来源上。</p><h2 id="四次查询，不能拿状态码当成绩单"><a href="#四次查询，不能拿状态码当成绩单" class="headerlink" title="四次查询，不能拿状态码当成绩单"></a>四次查询，不能拿状态码当成绩单</h2><p>下面是 12 月 29 日对 Cloudflare 开发者文档站的单次观察。入口取自那篇<a href="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/">使用说明</a>的页面声明。读者可以直接换查询词重试。</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">curl -fsSL --compressed --get \</span><br><span class="line">  <span class="string">&#x27;https://developers.cloudflare.com/.well-known/search&#x27;</span> \</span><br><span class="line">  --data-urlencode <span class="string">&#x27;q=Search for Agents&#x27;</span></span><br></pre></td></tr></table></figure><p>图中第一条完整问句用的是 <code>How do I enable Search for Agents on my website?</code>。第二条只搜 <code>R2</code>。第三条是 <code>Workers KV</code>，最后才是产品名。我按 Markdown 中带相关度分数的结果标题计数，同时量了解压后正文的字节数。</p><p>这里我想把“看到了什么”和“为什么会这样”分开。四个请求共用一个域名、一个入口和一种请求方法。完整问句和关键词产生的结果不同，原因可能在分词、查询处理、索引状态、相关性阈值或缓存。我没有服务端日志，没办法从响应里排除其中任何一种。仅凭这次记录也推不出“关键词一定比自然语言好”。</p><p>不过它已经足够让我改一条客户端规则。当返回的 Markdown 只有“没找到”时，先记为<strong>本次检索没有证据</strong>。把型号、产品名、报错短语单独提出来，再试一次。第二次仍为空就去找目录、站点地图，或把检索范围交代给用户。不能直接回答“这个产品不支持”。</p><h2 id="结果有十条，引用该写几个？"><a href="#结果有十条，引用该写几个？" class="headerlink" title="结果有十条，引用该写几个？"></a>结果有十条，引用该写几个？</h2><p>我最不满意的一次反倒是有结果的那次。我把结果标题按路径分组。这里用了一个仅针对当前开发文档格式的近似规则，把路径末尾的不同 <code>index.章节名.md</code> 视为同一页的分段。换到其他网站，需要用它实际返回的来源 URL，不能生搬这个文件命名规则。</p><p>搜 <code>Workers KV</code>，第一段讲的是 Workers Sites。它们有关系，但如果问题是怎么读取一个 KV 键，这段还没回答。搜 <code>Search for Agents</code>，十条里面九条都来自同一篇使用说明。按这次站点返回的来源路径归并，十条只剩两页。</p><p>为什么会这样？一篇文档的总览、默认值、API 配置和查询示例，都可以单独成为片段。问“怎么配”时，同一篇文档里的这三四段正好拼起来；问“两个产品有哪些区别”时，把九个位置都让给一个产品，就可能漏掉另一个。</p><p>文档列出的默认配置里，一次最多返回 10 个片段，默认采用混合搜索，还有相似查询缓存。索引更新和检索缓存是两件事。站长已经改完一段说明，助手下一次看到的片段却可能还有时差。对版本号、安装参数一类会变的事实，我会回到原页面再读一次。</p><p>我的做法是先把十段按来源分组。第一轮每页挑最贴近问题的一段。第二轮再根据缺的事实回原页补充。碰到一个片段解释参数，另一个片段限制该参数适用的版本，应该让它们挨在一起。去重的单位是来源，阅读时的单位仍是能支持结论的完整段落。</p><h2 id="如果给这个博客开通，能省多少"><a href="#如果给这个博客开通，能省多少" class="headerlink" title="如果给这个博客开通，能省多少"></a>如果给这个博客开通，能省多少</h2><p>我把改稿前包含 122 篇文章的本地 <code>search.xml</code> 重新量了一遍。原始 8,283,974 字节，在本机用 gzip 级别 6 压缩后是 1,303,469 字节。以前我拿未压缩的整站文件和假想的搜索响应比较，明显把差距说大了。</p><p>接下来换一种公平些的算法。固定十篇公开笔记，每篇取标题、地址和正文开头若干字符。拼成一轮响应，也用相同的 gzip 参数压缩。这是用本站文章做的体积实验，跟上面直接访问的 Cloudflare 文档站分开计算。</p><p><img src="https://img.u7u7.top/blognoteImg/u7-lab26-search-size.webp" alt="一轮返回十段、每段最多一千字时压缩后约一万一千字节，约一百一十九轮接近整包"></p><p>取每篇前 1,000 个字符，十段合计 10,961 字节。只比较这一项，查询约 119 次，累计下载量才追上整份索引。但只要把内容拉长到 2,000 字符，交点就提前到 71 次左右。这里还没有算请求头、建立连接或缓存命中。更重要的是，两种方式的搜索质量并没有被证明相同。</p><p><a href="/downloads/u7-ai-lab-202612-v2.zip" target="_blank" rel="noopener" download>实验包</a>的 <code>03_index.py</code> 可以读你下载的<a href="/search.xml" target="_blank" rel="noopener" download>本站索引</a>。它用文章标识固定了抽样范围。想对上图里的数字，可以用<a href="https://raw.githubusercontent.com/u7-u7/u7-u7.github.io/be456a510fe3575d3bf2c23f3b0401d691f14994/search.xml">这次扩写前固定下来的索引</a>。</p><p>有个挺有意思的小插曲。我准备发布这批文章时，又对本地新索引跑了一遍脚本。十段的体积依旧是 10,961 字节，整站压缩体积却已经涨到了约 1.33 MB。交点从 119 轮跑到了约 122 轮。博客里多写了几段话，算自己博客的那篇实验就得跟着改分母。</p><h2 id="我暂时会把搜索框留下"><a href="#我暂时会把搜索框留下" class="headerlink" title="我暂时会把搜索框留下"></a>我暂时会把搜索框留下</h2><p>对一次性访客，我喜欢让站点告诉助手“在这里搜”。对坐在地铁里连翻十篇旧笔记的人，我还是喜欢索引到手后，一边打字一边出结果。它们完全可以并存。</p><p>如果真的要给这个博客接上，我会先挑三道题。一道找得到确切答案的，比如哪篇写过<a href="/posts/deepseek-super-agent-workflow.html">持久化任务队列</a>。一道必须从两篇文章取证的，比如 Git 存储和对象存储各自解决什么。最后一道故意问我从没公开过的内部数据。前两题要看能不能拿到原文，最后一题就看它肯不肯说“本站没找到”。</p><p>本站这次没有启用新服务。先把自己的索引拿来做实验，意外发现<a href="/posts/blog-rrf-lab.html">只换一个同分排序规则，融合检索的优势就能反过来</a>。比起再买一套搜索工具，我现在更想先搞清楚，自己到底把哪一种“搜到了”算成了成功。</p><h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul><li><a href="https://blog.cloudflare.com/search-for-agents/">Cloudflare · Introducing Search for Agents（11 月 25 日）</a></li><li><a href="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/">Cloudflare AI Search · 发现方式、请求和返回格式</a></li></ul><blockquote><p>年末回顾 · 按 11 月 26 日归档，2026 年 12 月 29 日补写发布。封面选自<a href="https://img.u7u7.top/blogbackground/wallhaven-yxkkwg.webp">本站壁纸收藏</a>。</p></blockquote>]]></content>
+        <content type="html"><![CDATA[<p>我照着 Cloudflare 的文档，向它自己的站内搜索接口问了一句，怎么在网站上开启 Search for Agents？</p><p>返回 <code>HTTP 200</code>，响应正文 36 字节。去掉标题和空行，剩下三个词。</p><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">No results found.</span><br></pre></td></tr></table></figure><p>我把问题缩短到只剩产品名 <code>Search for Agents</code>，再发一次。十条结果，第一条就是我要的文档。<strong>一个最容易被误诊成“网站没开通”的问题，改了几个字，症状就消失了。</strong></p><p><img src="https://img.u7u7.top/blognoteImg/u7-lab26-search-output.webp" alt="四个查询都返回 200，英文问句和 R2 都为空，Workers KV 和 Search for Agents 各返回十个片段"></p><p>这件事值得单独写一篇，尤其是做个人博客的人。我们费了不少心思让搜索引擎收录文章。一个 AI 助手真的来查资料时，它从哪儿知道该怎么搜？一次搜不到，又会怎么解释？</p><h2 id="访客先读哪一行">访客先读哪一行</h2><p>11 月 25 日，Cloudflare 发布了 Search for Agents。站长为域名启用之后，Cloudflare 建立 AI Search 实例，抓取、索引并暴露搜索入口。访客不用先知道 Hexo 把搜索按钮藏在哪儿，也不用读一遍前端 JavaScript。</p><p>对已经开启该功能并完成索引的网站，Cloudflare 会在页面上提供搜索入口的描述。按目前的文档，可以看到类似这样的元数据。</p><figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">meta</span> <span class="attr">name</span>=<span class="string">&quot;agent:endpoint&quot;</span></span></span><br><span class="line"><span class="tag">      <span class="attr">content</span>=<span class="string">&quot;https://example.com/.well-known/search?q=&#123;query&#125;&quot;</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">meta</span> <span class="attr">name</span>=<span class="string">&quot;agent:method&quot;</span> <span class="attr">content</span>=<span class="string">&quot;GET&quot;</span>&gt;</span></span><br></pre></td></tr></table></figure><p>客户端先读站点声明，再按模板填入查询词。服务还支持 HTTP <code>QUERY</code>，把查询放在纯文本请求体里。这个入口需要站点先开通，别给随便一个域名加上这个后缀就认定它有搜索能力。</p><div class="mermaid-wrap"><pre class="mermaid-src" hidden>  flowchart TD    A[读到一篇文章] --&gt; B{有搜索声明吗}    B --&gt;|有| C[向本站检索相关文章片段]    B --&gt;|没有| D[回到归档或普通站内搜索]    C --&gt; E[按来源页归并结果]    E --&gt; F[打开原文核对版本和上下文]    D --&gt; F  </pre></div><p>返回的是可供阅读的 Markdown 内容。最后怎么回答、要不要再查一次、引用哪一段，仍由访客使用的模型和应用决定。这一点挺适合个人博客，作者可以把精力放在整理文章和来源上。</p><h2 id="四次查询，不能拿状态码当成绩单">四次查询，不能拿状态码当成绩单</h2><p>下面是 12 月 29 日对 Cloudflare 开发者文档站的单次观察。入口取自那篇<a href="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/">使用说明</a>的页面声明。读者可以直接换查询词重试。</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">curl -fsSL --compressed --get \</span><br><span class="line">  <span class="string">&#x27;https://developers.cloudflare.com/.well-known/search&#x27;</span> \</span><br><span class="line">  --data-urlencode <span class="string">&#x27;q=Search for Agents&#x27;</span></span><br></pre></td></tr></table></figure><p>图中第一条完整问句用的是 <code>How do I enable Search for Agents on my website?</code>。第二条只搜 <code>R2</code>。第三条是 <code>Workers KV</code>，最后才是产品名。我按 Markdown 中带相关度分数的结果标题计数，同时量了解压后正文的字节数。</p><p>这里我想把“看到了什么”和“为什么会这样”分开。四个请求共用一个域名、一个入口和一种请求方法。完整问句和关键词产生的结果不同，原因可能在分词、查询处理、索引状态、相关性阈值或缓存。我没有服务端日志，没办法从响应里排除其中任何一种。仅凭这次记录也推不出“关键词一定比自然语言好”。</p><p>不过它已经足够让我改一条客户端规则。当返回的 Markdown 只有“没找到”时，先记为<strong>本次检索没有证据</strong>。把型号、产品名、报错短语单独提出来，再试一次。第二次仍为空就去找目录、站点地图，或把检索范围交代给用户。不能直接回答“这个产品不支持”。</p><h2 id="结果有十条，引用该写几个？">结果有十条，引用该写几个？</h2><p>我最不满意的一次反倒是有结果的那次。我把结果标题按路径分组。这里用了一个仅针对当前开发文档格式的近似规则，把路径末尾的不同 <code>index.章节名.md</code> 视为同一页的分段。换到其他网站，需要用它实际返回的来源 URL，不能生搬这个文件命名规则。</p><p>搜 <code>Workers KV</code>，第一段讲的是 Workers Sites。它们有关系，但如果问题是怎么读取一个 KV 键，这段还没回答。搜 <code>Search for Agents</code>，十条里面九条都来自同一篇使用说明。按这次站点返回的来源路径归并，十条只剩两页。</p><p>为什么会这样？一篇文档的总览、默认值、API 配置和查询示例，都可以单独成为片段。问“怎么配”时，同一篇文档里的这三四段正好拼起来；问“两个产品有哪些区别”时，把九个位置都让给一个产品，就可能漏掉另一个。</p><p>文档列出的默认配置里，一次最多返回 10 个片段，默认采用混合搜索，还有相似查询缓存。索引更新和检索缓存是两件事。站长已经改完一段说明，助手下一次看到的片段却可能还有时差。对版本号、安装参数一类会变的事实，我会回到原页面再读一次。</p><p>我的做法是先把十段按来源分组。第一轮每页挑最贴近问题的一段。第二轮再根据缺的事实回原页补充。碰到一个片段解释参数，另一个片段限制该参数适用的版本，应该让它们挨在一起。去重的单位是来源，阅读时的单位仍是能支持结论的完整段落。</p><h2 id="如果给这个博客开通，能省多少">如果给这个博客开通，能省多少</h2><p>我把改稿前包含 122 篇文章的本地 <code>search.xml</code> 重新量了一遍。原始 8,283,974 字节，在本机用 gzip 级别 6 压缩后是 1,303,469 字节。以前我拿未压缩的整站文件和假想的搜索响应比较，明显把差距说大了。</p><p>接下来换一种公平些的算法。固定十篇公开笔记，每篇取标题、地址和正文开头若干字符。拼成一轮响应，也用相同的 gzip 参数压缩。这是用本站文章做的体积实验，跟上面直接访问的 Cloudflare 文档站分开计算。</p><p><img src="https://img.u7u7.top/blognoteImg/u7-lab26-search-size.webp" alt="一轮返回十段、每段最多一千字时压缩后约一万一千字节，约一百一十九轮接近整包"></p><p>取每篇前 1,000 个字符，十段合计 10,961 字节。只比较这一项，查询约 119 次，累计下载量才追上整份索引。但只要把内容拉长到 2,000 字符，交点就提前到 71 次左右。这里还没有算请求头、建立连接或缓存命中。更重要的是，两种方式的搜索质量并没有被证明相同。</p><p><a href="/downloads/u7-ai-lab-202612-v2.zip" target="_blank" rel="noopener" download>实验包</a>的 <code>03_index.py</code> 可以读你下载的<a href="/search.xml" target="_blank" rel="noopener" download>本站索引</a>。它用文章标识固定了抽样范围。想对上图里的数字，可以用<a href="https://raw.githubusercontent.com/u7-u7/u7-u7.github.io/be456a510fe3575d3bf2c23f3b0401d691f14994/search.xml">这次扩写前固定下来的索引</a>。</p><p>有个挺有意思的小插曲。我准备发布这批文章时，又对本地新索引跑了一遍脚本。十段的体积依旧是 10,961 字节，整站压缩体积却已经涨到了约 1.33 MB。交点从 119 轮跑到了约 122 轮。博客里多写了几段话，算自己博客的那篇实验就得跟着改分母。</p><h2 id="我暂时会把搜索框留下">我暂时会把搜索框留下</h2><p>对一次性访客，我喜欢让站点告诉助手“在这里搜”。对坐在地铁里连翻十篇旧笔记的人，我还是喜欢索引到手后，一边打字一边出结果。它们完全可以并存。</p><p>如果真的要给这个博客接上，我会先挑三道题。一道找得到确切答案的，比如哪篇写过<a href="/posts/deepseek-super-agent-workflow.html">持久化任务队列</a>。一道必须从两篇文章取证的，比如 Git 存储和对象存储各自解决什么。最后一道故意问我从没公开过的内部数据。前两题要看能不能拿到原文，最后一题就看它肯不肯说“本站没找到”。</p><p>本站这次没有启用新服务。先把自己的索引拿来做实验，意外发现<a href="/posts/blog-rrf-lab.html">只换一个同分排序规则，融合检索的优势就能反过来</a>。比起再买一套搜索工具，我现在更想先搞清楚，自己到底把哪一种“搜到了”算成了成功。</p><h2 id="参考资料">参考资料</h2><ul><li><a href="https://blog.cloudflare.com/search-for-agents/">Cloudflare · Introducing Search for Agents（11 月 25 日）</a></li><li><a href="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/">Cloudflare AI Search · 发现方式、请求和返回格式</a></li></ul><blockquote><p>年末回顾 · 按 11 月 26 日归档，2026 年 12 月 29 日补写发布。封面选自<a href="https://img.u7u7.top/blogbackground/wallhaven-yxkkwg.webp">本站壁纸收藏</a>。</p></blockquote>]]></content>
       
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -555,13 +555,13 @@
             
             <tag> Agent </tag>
             
-            <tag> Hexo </tag>
-            
             <tag> 2026年末技术笔记 </tag>
             
             <tag> Cloudflare </tag>
             
             <tag> 搜索 </tag>
+            
+            <tag> Hexo </tag>
             
         </tags>
       
@@ -579,7 +579,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -590,9 +590,9 @@
             
             <tag> MCP </tag>
             
-            <tag> Gemini </tag>
-            
             <tag> 2026年末技术笔记 </tag>
+            
+            <tag> Gemini </tag>
             
         </tags>
       
@@ -610,7 +610,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -621,9 +621,9 @@
             
             <tag> 数据库 </tag>
             
-            <tag> 后端 </tag>
-            
             <tag> 2026年末技术笔记 </tag>
+            
+            <tag> 后端 </tag>
             
         </tags>
       
@@ -641,7 +641,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -650,13 +650,13 @@
             
             <tag> Agent </tag>
             
-            <tag> 技术观察 </tag>
+            <tag> Harness </tag>
             
             <tag> DeepSeek </tag>
             
-            <tag> Super-Agent </tag>
+            <tag> 技术观察 </tag>
             
-            <tag> Harness </tag>
+            <tag> Super-Agent </tag>
             
         </tags>
       
@@ -674,7 +674,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -707,7 +707,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -716,11 +716,11 @@
             
             <tag> Agent </tag>
             
+            <tag> Gemini </tag>
+            
             <tag> 技术观察 </tag>
             
             <tag> Google </tag>
-            
-            <tag> Gemini </tag>
             
             <tag> Genie </tag>
             
@@ -740,7 +740,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -751,13 +751,13 @@
             
             <tag> 技术观察 </tag>
             
+            <tag> 多模态 </tag>
+            
             <tag> 阿里 </tag>
             
             <tag> Qwen </tag>
             
             <tag> Qwen4-Max </tag>
-            
-            <tag> 多模态 </tag>
             
         </tags>
       
@@ -775,7 +775,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -784,13 +784,13 @@
             
             <tag> Agent </tag>
             
-            <tag> 技术观察 </tag>
-            
-            <tag> Google </tag>
-            
             <tag> GitHub </tag>
             
             <tag> Gemini </tag>
+            
+            <tag> 技术观察 </tag>
+            
+            <tag> Google </tag>
             
             <tag> Copilot </tag>
             
@@ -810,20 +810,20 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 技术观察 </tag>
-            
-            <tag> Google </tag>
-            
             <tag> GitHub </tag>
             
             <tag> Gemini </tag>
+            
+            <tag> 技术观察 </tag>
+            
+            <tag> Google </tag>
             
             <tag> Copilot </tag>
             
@@ -843,7 +843,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -876,16 +876,16 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 技术观察 </tag>
-            
             <tag> GitHub </tag>
+            
+            <tag> 技术观察 </tag>
             
             <tag> Copilot </tag>
             
@@ -909,7 +909,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -942,7 +942,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -953,11 +953,11 @@
             
             <tag> 技术观察 </tag>
             
-            <tag> 多模态 </tag>
-            
             <tag> 腾讯混元 </tag>
             
             <tag> Hy4 </tag>
+            
+            <tag> 多模态 </tag>
             
         </tags>
       
@@ -975,22 +975,22 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
+            <tag> Git </tag>
+            
             <tag> Codex </tag>
             
-            <tag> 技术观察 </tag>
+            <tag> 分布式系统 </tag>
             
             <tag> OpenAI </tag>
             
-            <tag> Git </tag>
-            
-            <tag> 分布式系统 </tag>
+            <tag> 技术观察 </tag>
             
         </tags>
       
@@ -1008,18 +1008,18 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 技术观察 </tag>
+            <tag> 分布式系统 </tag>
             
             <tag> OpenAI </tag>
             
-            <tag> 分布式系统 </tag>
+            <tag> 技术观察 </tag>
             
             <tag> 存储 </tag>
             
@@ -1039,7 +1039,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -1048,13 +1048,13 @@
             
             <tag> Agent </tag>
             
+            <tag> Claude </tag>
+            
             <tag> Anthropic </tag>
             
             <tag> AI for Science </tag>
             
             <tag> 技术观察 </tag>
-            
-            <tag> Claude </tag>
             
         </tags>
       
@@ -1072,7 +1072,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -1103,7 +1103,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -1112,9 +1112,9 @@
             
             <tag> Agent </tag>
             
-            <tag> 技术观察 </tag>
-            
             <tag> OpenAI </tag>
+            
+            <tag> 技术观察 </tag>
             
             <tag> ChatGPT Ads </tag>
             
@@ -1136,7 +1136,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1145,9 +1145,9 @@
             
             <tag> Agent </tag>
             
-            <tag> 技术观察 </tag>
-            
             <tag> OpenAI </tag>
+            
+            <tag> 技术观察 </tag>
             
             <tag> ChatGPT Ads </tag>
             
@@ -1169,7 +1169,7 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -1200,7 +1200,7 @@
       
       <categories>
           
-          <category> 杂项 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
@@ -1231,7 +1231,7 @@
       
       <categories>
           
-          <category> 理解 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1262,7 +1262,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -1273,9 +1273,9 @@
             
             <tag> 向量检索 </tag>
             
-            <tag> Redis </tag>
-            
             <tag> 缓存 </tag>
+            
+            <tag> Redis </tag>
             
         </tags>
       
@@ -1293,7 +1293,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -1324,7 +1324,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -1355,7 +1355,7 @@
       
       <categories>
           
-          <category> 理解 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1386,16 +1386,16 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> Java </tag>
-            
             <tag> SpringBoot </tag>
+            
+            <tag> Java </tag>
             
             <tag> 空安全 </tag>
             
@@ -1417,7 +1417,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -1448,7 +1448,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -1475,7 +1475,7 @@
       
       <categories>
           
-          <category> 杂项 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -1508,7 +1508,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -1535,7 +1535,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1572,7 +1572,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1607,7 +1607,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -1634,7 +1634,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1649,9 +1649,9 @@
             
             <tag> JIRA </tag>
             
-            <tag> Harness </tag>
-            
             <tag> Trace </tag>
+            
+            <tag> Harness </tag>
             
             <tag> 排障 </tag>
             
@@ -1671,7 +1671,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1708,7 +1708,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1743,7 +1743,7 @@
       
       <categories>
           
-          <category> AI </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -1758,9 +1758,9 @@
             
             <tag> DevSkill </tag>
             
-            <tag> Vibe Working </tag>
-            
             <tag> JIRA </tag>
+            
+            <tag> Vibe Working </tag>
             
             <tag> 项目记忆 </tag>
             
@@ -1780,7 +1780,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -1807,7 +1807,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1846,7 +1846,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1881,7 +1881,7 @@
       
       <categories>
           
-          <category> 技术笔记 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1914,7 +1914,7 @@
       
       <categories>
           
-          <category> 杂项 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -1943,7 +1943,7 @@
       
       <categories>
           
-          <category> 杂项 </category>
+          <category> Agent实战 </category>
           
       </categories>
       
@@ -1974,7 +1974,7 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> AI前沿 </category>
           
       </categories>
       
@@ -2005,7 +2005,7 @@
       
       <categories>
           
-          <category> 项目 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
@@ -2036,7 +2036,7 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -2045,11 +2045,11 @@
             
             <tag> Java </tag>
             
+            <tag> 大数据 </tag>
+            
             <tag> MQ </tag>
             
             <tag> 个人理解 </tag>
-            
-            <tag> 大数据 </tag>
             
         </tags>
       
@@ -2067,16 +2067,16 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 微服务 </tag>
-            
             <tag> Java </tag>
+            
+            <tag> 微服务 </tag>
             
             <tag> MQ </tag>
             
@@ -2098,7 +2098,7 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -2127,7 +2127,7 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -2152,7 +2152,7 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -2179,16 +2179,16 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 八股文 </tag>
-            
             <tag> Java </tag>
+            
+            <tag> 八股文 </tag>
             
         </tags>
       
@@ -2206,7 +2206,7 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -2231,7 +2231,7 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -2256,7 +2256,7 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -2281,7 +2281,7 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -2306,7 +2306,7 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -2315,9 +2315,9 @@
             
             <tag> 个人理解 </tag>
             
-            <tag> JUC </tag>
-            
             <tag> 多线程 </tag>
+            
+            <tag> JUC </tag>
             
         </tags>
       
@@ -2335,7 +2335,7 @@
       
       <categories>
           
-          <category> 算法 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -2364,7 +2364,7 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -2391,7 +2391,7 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -2418,16 +2418,16 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 八股文 </tag>
-            
             <tag> Java </tag>
+            
+            <tag> 八股文 </tag>
             
             <tag> 个人理解 </tag>
             
@@ -2447,16 +2447,16 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 微服务 </tag>
-            
             <tag> Java </tag>
+            
+            <tag> 微服务 </tag>
             
             <tag> 个人理解 </tag>
             
@@ -2478,16 +2478,16 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 微服务 </tag>
-            
             <tag> Java </tag>
+            
+            <tag> 微服务 </tag>
             
             <tag> MQ </tag>
             
@@ -2509,16 +2509,16 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 微服务 </tag>
-            
             <tag> Java </tag>
+            
+            <tag> 微服务 </tag>
             
             <tag> MQ </tag>
             
@@ -2538,16 +2538,16 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 微服务 </tag>
-            
             <tag> Java </tag>
+            
+            <tag> 微服务 </tag>
             
             <tag> MQ </tag>
             
@@ -2567,16 +2567,16 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 微服务 </tag>
-            
             <tag> Java </tag>
+            
+            <tag> 微服务 </tag>
             
             <tag> 项目 </tag>
             
@@ -2598,7 +2598,7 @@
       
       <categories>
           
-          <category> 算法 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -2627,7 +2627,7 @@
       
       <categories>
           
-          <category> 杂项 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -2638,9 +2638,9 @@
             
             <tag> 项目 </tag>
             
-            <tag> JUC </tag>
-            
             <tag> 多线程 </tag>
+            
+            <tag> JUC </tag>
             
             <tag> 调优 </tag>
             
@@ -2660,18 +2660,18 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
       
         <tags>
             
+            <tag> SpringBoot </tag>
+            
             <tag> Java </tag>
             
             <tag> 项目 </tag>
-            
-            <tag> SpringBoot </tag>
             
             <tag> Redis </tag>
             
@@ -2697,18 +2697,18 @@
       
       <categories>
           
-          <category> 项目 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
       
         <tags>
             
+            <tag> SpringBoot </tag>
+            
             <tag> Java </tag>
             
             <tag> 项目 </tag>
-            
-            <tag> SpringBoot </tag>
             
             <tag> Redis </tag>
             
@@ -2734,18 +2734,18 @@
       
       <categories>
           
-          <category> 算法 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> Cpp </tag>
-            
             <tag> Java </tag>
             
             <tag> Python </tag>
+            
+            <tag> Cpp </tag>
             
             <tag> 算法 </tag>
             
@@ -2765,7 +2765,7 @@
       
       <categories>
           
-          <category> 杂项 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -2790,7 +2790,7 @@
       
       <categories>
           
-          <category> 面试 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
@@ -2817,7 +2817,7 @@
       
       <categories>
           
-          <category> 杂项 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
@@ -2842,7 +2842,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -2867,7 +2867,7 @@
       
       <categories>
           
-          <category> 杂项 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
@@ -2892,7 +2892,7 @@
       
       <categories>
           
-          <category> 杂项 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
@@ -2917,7 +2917,7 @@
       
       <categories>
           
-          <category> 项目 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
@@ -2954,7 +2954,7 @@
       
       <categories>
           
-          <category> 杂项 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
@@ -2979,7 +2979,7 @@
       
       <categories>
           
-          <category> 项目 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
@@ -2988,21 +2988,21 @@
             
             <tag> Java </tag>
             
-            <tag> Vue </tag>
-            
-            <tag> AI </tag>
-            
-            <tag> 大数据 </tag>
-            
-            <tag> SQL </tag>
+            <tag> 月笔记 </tag>
             
             <tag> Scala </tag>
             
             <tag> Spark </tag>
             
-            <tag> 月笔记 </tag>
+            <tag> SQL </tag>
+            
+            <tag> 大数据 </tag>
+            
+            <tag> Vue </tag>
             
             <tag> Python </tag>
+            
+            <tag> AI </tag>
             
         </tags>
       
@@ -3020,7 +3020,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -3045,18 +3045,18 @@
       
       <categories>
           
-          <category> 算法 </category>
+          <category> 算法与面试 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> Cpp </tag>
-            
             <tag> Java </tag>
             
             <tag> Python </tag>
+            
+            <tag> Cpp </tag>
             
             <tag> 算法 </tag>
             
@@ -3076,7 +3076,7 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -3101,7 +3101,7 @@
       
       <categories>
           
-          <category> 项目 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
@@ -3110,17 +3110,17 @@
             
             <tag> Java </tag>
             
-            <tag> Vue </tag>
-            
-            <tag> 大数据 </tag>
-            
-            <tag> SQL </tag>
+            <tag> 月笔记 </tag>
             
             <tag> Scala </tag>
             
             <tag> Spark </tag>
             
-            <tag> 月笔记 </tag>
+            <tag> SQL </tag>
+            
+            <tag> 大数据 </tag>
+            
+            <tag> Vue </tag>
             
             <tag> Python </tag>
             
@@ -3140,24 +3140,24 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 总结 </tag>
-            
-            <tag> 大数据 </tag>
-            
-            <tag> SQL </tag>
-            
-            <tag> Hive </tag>
-            
             <tag> Scala </tag>
             
             <tag> Spark </tag>
+            
+            <tag> Hive </tag>
+            
+            <tag> SQL </tag>
+            
+            <tag> 大数据 </tag>
+            
+            <tag> 总结 </tag>
             
         </tags>
       
@@ -3175,24 +3175,24 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 大数据 </tag>
-            
-            <tag> SQL </tag>
-            
-            <tag> Hive </tag>
+            <tag> 月笔记 </tag>
             
             <tag> Scala </tag>
             
             <tag> Spark </tag>
             
-            <tag> 月笔记 </tag>
+            <tag> Hive </tag>
+            
+            <tag> SQL </tag>
+            
+            <tag> 大数据 </tag>
             
         </tags>
       
@@ -3210,26 +3210,26 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> Vue </tag>
-            
-            <tag> 大数据 </tag>
-            
-            <tag> SQL </tag>
-            
-            <tag> Hive </tag>
+            <tag> 月笔记 </tag>
             
             <tag> Scala </tag>
             
             <tag> Spark </tag>
             
-            <tag> 月笔记 </tag>
+            <tag> Hive </tag>
+            
+            <tag> SQL </tag>
+            
+            <tag> 大数据 </tag>
+            
+            <tag> Vue </tag>
             
         </tags>
       
@@ -3247,7 +3247,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -3272,18 +3272,18 @@
       
       <categories>
           
-          <category> 项目 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
       
         <tags>
             
+            <tag> SpringBoot </tag>
+            
             <tag> Java </tag>
             
             <tag> 项目 </tag>
-            
-            <tag> SpringBoot </tag>
             
             <tag> Redis </tag>
             
@@ -3305,16 +3305,16 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 总结 </tag>
-            
             <tag> 大数据 </tag>
+            
+            <tag> 总结 </tag>
             
         </tags>
       
@@ -3332,18 +3332,18 @@
       
       <categories>
           
-          <category> 项目 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
       
         <tags>
             
+            <tag> SpringBoot </tag>
+            
             <tag> Java </tag>
             
             <tag> 项目 </tag>
-            
-            <tag> SpringBoot </tag>
             
             <tag> Redis </tag>
             
@@ -3365,24 +3365,24 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 大数据 </tag>
-            
-            <tag> SQL </tag>
-            
-            <tag> Hive </tag>
+            <tag> 月笔记 </tag>
             
             <tag> Scala </tag>
             
             <tag> Spark </tag>
             
-            <tag> 月笔记 </tag>
+            <tag> Hive </tag>
+            
+            <tag> SQL </tag>
+            
+            <tag> 大数据 </tag>
             
         </tags>
       
@@ -3400,7 +3400,7 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -3425,7 +3425,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -3450,7 +3450,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -3475,28 +3475,28 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> Java </tag>
-            
-            <tag> SpringBoot </tag>
+            <tag> Maven </tag>
             
             <tag> Git </tag>
             
-            <tag> 月笔记 </tag>
-            
-            <tag> Maven </tag>
-            
             <tag> SSM框架 </tag>
+            
+            <tag> SpringBoot </tag>
+            
+            <tag> Java </tag>
             
             <tag> MybatPlus </tag>
             
             <tag> Spring </tag>
+            
+            <tag> 月笔记 </tag>
             
         </tags>
       
@@ -3514,7 +3514,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
@@ -3539,24 +3539,24 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 项目与竞赛 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> 大数据 </tag>
-            
-            <tag> SQL </tag>
-            
-            <tag> Hive </tag>
+            <tag> 月笔记 </tag>
             
             <tag> Scala </tag>
             
             <tag> Spark </tag>
             
-            <tag> 月笔记 </tag>
+            <tag> Hive </tag>
+            
+            <tag> SQL </tag>
+            
+            <tag> 大数据 </tag>
             
         </tags>
       
@@ -3574,7 +3574,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -3599,20 +3599,20 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> Hive </tag>
+            <tag> 月笔记 </tag>
             
             <tag> Scala </tag>
             
             <tag> Spark </tag>
             
-            <tag> 月笔记 </tag>
+            <tag> Hive </tag>
             
         </tags>
       
@@ -3630,7 +3630,7 @@
       
       <categories>
           
-          <category> 杂项 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -3657,7 +3657,7 @@
       
       <categories>
           
-          <category> 工作月总结 </category>
+          <category> 成长记录 </category>
           
       </categories>
       
@@ -3682,20 +3682,20 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
       
         <tags>
             
-            <tag> SQL </tag>
+            <tag> 月笔记 </tag>
             
             <tag> Scala </tag>
             
             <tag> Spark </tag>
             
-            <tag> 月笔记 </tag>
+            <tag> SQL </tag>
             
         </tags>
       
@@ -3713,7 +3713,7 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
@@ -3740,7 +3740,7 @@
       
       <categories>
           
-          <category> 学习笔记 </category>
+          <category> 编程与架构 </category>
           
       </categories>
       
